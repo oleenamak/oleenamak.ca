@@ -1,8 +1,8 @@
 ---
-title: Prototypes
+title: R&D Labs
 agent: Bets Engineer
-description: Builds the bets.
+description: Experimentation and testing
 icon: side-bets
-status: Under construction
+status: Ongoing
 order: 2
 ---
