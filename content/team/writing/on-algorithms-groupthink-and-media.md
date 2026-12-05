@@ -2,7 +2,7 @@
 title: On Algorithms, Groupthink and Media
 meta: Oct 14, 2020
 topic: Tech, Culture
-order: -1
+order: 7
 ---
 
 *A reflection on what controls and manufactures our thoughts*

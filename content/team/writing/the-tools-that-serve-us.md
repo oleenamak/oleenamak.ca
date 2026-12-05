@@ -2,7 +2,7 @@
 title: The Tools That Serve Us, Shape Us
 meta: Jul 13, 2026
 topic: Tech, Culture, Faith
-order: 3
+order: 1
 ---
 
 > “As iron sharpens iron, so one person sharpens another”—Proverbs 27:17

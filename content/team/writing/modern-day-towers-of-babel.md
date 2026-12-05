@@ -2,7 +2,7 @@
 title: On Fragmented Communication and Modern Day Towers of Babel
 meta: Jul 30, 2024
 topic: Tech, Faith
-order: 0
+order: 5
 ---
 
 > “Come, let us go down and confuse their language so they will not understand each other.” - Genesis 11:7

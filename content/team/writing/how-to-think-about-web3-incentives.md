@@ -2,7 +2,7 @@
 title: How to think about Web3 incentives
 meta: Aug 29, 2023
 topic: Tech
-order: -0.5
+order: 6
 ---
 
 *A framework for leveraging token incentives for consumer adoption*

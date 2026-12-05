@@ -2,7 +2,7 @@
 title: The internet is flattening us
 meta: Oct 04, 2024
 topic: Tech, Culture
-order: 0.5
+order: 4
 ---
 
 *How to become resilient to the flattening of mass society*

@@ -2,7 +2,7 @@
 title: On Building Something Great and the Absurdity of Life
 meta: June 24, 2025
 topic: Faith
-order: 1
+order: 3
 ---
 
 > “Let us not grow weary of doing good, for in due season we will reap, if we do not give up.”—Galatians 6:9
