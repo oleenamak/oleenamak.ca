@@ -50,6 +50,12 @@ function collapsibleSections(html) {
   return out;
 }
 
+// "topic: Tech, Culture" (or a YAML list) gives an entry one tag per topic.
+function topics(entry) {
+  const value = entry.data.topic ?? [];
+  return (Array.isArray(value) ? value : String(value).split(',')).map((t) => String(t).trim()).filter(Boolean);
+}
+
 function renderEntry(category, entry) {
   const slug = entrySlug(entry.file);
   const body = entry.body === 'Under construction.'
@@ -59,7 +65,7 @@ function renderEntry(category, entry) {
         <article id="${category.slug}/${slug}">
           <a class="back" href="#${category.slug}">${escapeHtml(category.data.title)}</a>
           <h3 tabindex="-1">${escapeHtml(entry.data.title)}</h3>
-          <p class="meta">${escapeHtml(entry.data.meta)}${entry.data.topic ? ` <span class="tag">${escapeHtml(entry.data.topic)}</span>` : ''}</p>
+          <p class="meta">${escapeHtml(entry.data.meta)}${topics(entry).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
           <div class="entry-content">${body}</div>
         </article>`;
 }
@@ -73,7 +79,7 @@ function renderCategory(category) {
   const list = category.entries.map((entry) => {
     const slug = entrySlug(entry.file);
     return `
-          <li><a href="#${category.slug}/${slug}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}${entry.data.topic ? ` · ${escapeHtml(entry.data.topic)}` : ''}</span></a></li>`;
+          <li><a href="#${category.slug}/${slug}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}${topics(entry).length ? ` · ${escapeHtml(topics(entry).join(', '))}` : ''}</span></a></li>`;
   }).join('');
   const articles = category.entries.map((entry) => renderEntry(category, entry)).join('');
   return `
