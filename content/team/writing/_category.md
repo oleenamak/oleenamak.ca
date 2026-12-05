@@ -1,8 +1,8 @@
 ---
 title: Writing
 agent: Editor-in-Chief
-description: Publishes what I write.
+description: Thoughts on tech, culture and faith
 icon: writing
-status: Under construction
+status: Ongoing
 order: 4
 ---
