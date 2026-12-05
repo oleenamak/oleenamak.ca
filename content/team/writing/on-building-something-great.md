@@ -1,6 +1,6 @@
 ---
 title: On Building Something Great and the Absurdity of Life
-meta: June 24, 2026
+meta: June 24, 2025
 topic: Faith
 order: 1
 ---
@@ -15,7 +15,7 @@ No wonder we long to create our life’s work or build a family! We are fashione
 
 So here are a few good seeds I’ve been tending lately.
 
-#### I. seeing the absurdity of everything
+#### I. Seeing the absurdity of everything
 
 > “No one can comprehend what goes on under the sun. Despite all their efforts to search it out, no one can discover its meaning. Even if the wise claim they know, they cannot really comprehend it.”—Ecclesiastes 8:17
 
@@ -29,7 +29,7 @@ Augustine famously wrote: “You have made us for yourself, and our hearts are r
 
 I recommend the book *Everything is Never Enough* by Bobby Jamieson.
 
-#### II. no more delaying joy!
+#### II. No more delaying joy!
 
 Perhaps one of the most stereotypically “un-asian” thing about me is that I went to school to study fashion, and that is the degree I graduated with. What were my parents thinking for allowing me to pursue that? I have no idea. But what they did get right and understood was that I am a creative at heart, and they gave me permission to follow that.
 
@@ -39,7 +39,7 @@ Can you imagine all the gifts that God wants to give us, but we’re just too st
 
 So here’s a good seed for you: let yourself indulge in unproductive hobbies, specifically something that you’re not good at yet and will be forced to be imperfect. I recently picked up a new sketchbook and pens to people watch and start drawing again. I’m allowing myself to “read for fun”—topics to satisfy my curiosities in architecture, Renaissance art, and theology. Even this, right here, writing with no agenda. Joy is a gift that does not need to be earned, but you must choose to receive it.
 
-#### III. audio love letters
+#### III. Audio love letters
 
 My love language comes in a few different forms: thoughtfully written words, voice notes and music. I’ve already given you some words, and voice notes are reserved for certain people. So music is the last love letter I can leave you with today.
 
