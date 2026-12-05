@@ -29,3 +29,5 @@ keys:
 ```
 
 Visitors type a password into "Unlock your prototype" under Prototypes and go straight to the page, which lives at `oleenamak.ca/<folder>/` (for example `oleenamak.ca/minoan/`). Capitals, spaces and punctuation don't matter. Extra passwords each get a short page that forwards to the folder. Nothing on the site links to these pages, but this repository is public, so anyone reading it on GitHub can see them.
+
+An entry can add `topic: Faith` to its top block to show a topic tag beside its date. Start a line with `> ` to set it as a quote.

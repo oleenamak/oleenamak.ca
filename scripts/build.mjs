@@ -59,7 +59,7 @@ function renderEntry(category, entry) {
         <article id="${category.slug}/${slug}">
           <a class="back" href="#${category.slug}">${escapeHtml(category.data.title)}</a>
           <h3 tabindex="-1">${escapeHtml(entry.data.title)}</h3>
-          <p class="meta">${escapeHtml(entry.data.meta)}</p>
+          <p class="meta">${escapeHtml(entry.data.meta)}${entry.data.topic ? ` <span class="tag">${escapeHtml(entry.data.topic)}</span>` : ''}</p>
           <div class="entry-content">${body}</div>
         </article>`;
 }
@@ -73,7 +73,7 @@ function renderCategory(category) {
   const list = category.entries.map((entry) => {
     const slug = entrySlug(entry.file);
     return `
-          <li><a href="#${category.slug}/${slug}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></a></li>`;
+          <li><a href="#${category.slug}/${slug}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}${entry.data.topic ? ` · ${escapeHtml(entry.data.topic)}` : ''}</span></a></li>`;
   }).join('');
   const articles = category.entries.map((entry) => renderEntry(category, entry)).join('');
   return `

@@ -273,3 +273,7 @@ dd p + p { margin-top: 12px; }
 .unlock[data-state="wrong"] .unlock-row { animation: nope .32s; }
 @keyframes nope { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { .unlock[data-state="wrong"] .unlock-row { animation: none; } }
+
+/* Writing: topic tag beside an entry's date, and quoted passages. */
+.meta .tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid var(--rule); border-radius: 999px; font: 10.5px/1.5 var(--sans); color: var(--muted); }
+.entry-content blockquote { margin: 18px 0 0; padding-left: 14px; border-left: 2px solid var(--rule); color: var(--muted); font-style: italic; }
