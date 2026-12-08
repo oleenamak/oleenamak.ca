@@ -1,7 +1,6 @@
 ---
 title: README
 meta: Start here
-order: 1
 ---
 
 **01 / Who I Am**

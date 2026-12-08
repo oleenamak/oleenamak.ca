@@ -177,15 +177,22 @@ dd p + p { margin-top: 12px; }
 .entry-content h4 { margin-top: 28px; font-size: 16px; }
 .entry-content a { text-underline-offset: 3px; }
 
-/* ---- First arrival: nothing selected yet ---- */
+/* ---- First arrival: the README, opened from my name ---- */
 .home { display: none; }
-.js .home.open {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; min-height: calc(100vh - 122px); padding: 40px; text-align: center;
+.js .home.open { display: block; }
+@media (min-width: 860px) {
+  .js .home .back { display: none; }
+  .js .intro h1 a {
+    position: relative; z-index: 1;
+    padding: 8px 36px 8px 14px; margin: 0 -36px 0 -14px;
+    border: 1px solid transparent; border-right: 0; border-radius: 4px 0 0 4px;
+  }
+  .js .intro h1 a:hover { background: var(--hover); }
+  .js .intro h1 a[aria-current] { background: var(--tint); border-color: var(--tint-edge); margin-right: -37px; }
 }
-.home .bot { width: 88px; height: 88px; margin-bottom: 14px; }
-.home-title { font-size: 18px; line-height: 1.3; }
-.home-hint { font: 12px/1.5 var(--sans); color: var(--muted); }
+@media (max-width: 859px) {
+  .js[data-view="readme"] .side { display: none; }
+}
 
 /* Collapsible sections inside an entry ("### Heading" in Markdown) */
 .entry-content details.toggle { border-bottom: 1px dotted #bbb; }
