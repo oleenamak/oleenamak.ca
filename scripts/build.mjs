@@ -122,7 +122,8 @@ for (const folder of categoryFolders.filter((entry) => entry.isDirectory())) {
     if (!/^[a-z0-9-]+$/.test(entrySlug(entry.file))) throw new Error(`Invalid entry filename: ${entry.file}`);
     if (!entry.data.title || !entry.data.meta) throw new Error(`Entry needs title and meta: ${entry.file}`);
   }
-  categories.push({ slug, data: category.data, entries });
+  // A section whose entries are all drafts stays off the site.
+  if (entries.length) categories.push({ slug, data: category.data, entries });
 }
 
 sortedByOrder(categories);
