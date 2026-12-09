@@ -115,7 +115,9 @@ for (const folder of categoryFolders.filter((entry) => entry.isDirectory())) {
   if (!allowedIcons.has(category.data.icon)) throw new Error(`Unknown icon in ${dataFile}`);
   const entries = sortedByOrder(await Promise.all((await markdownFiles(directory))
     .filter((file) => path.basename(file) !== '_category.md')
-    .map(async (file) => ({ file, ...await readMarkdown(file) }))));
+    .map(async (file) => ({ file, ...await readMarkdown(file) }))))
+    // "draft: true" in an entry's top block keeps it off the site.
+    .filter((entry) => entry.data.draft !== true);
   for (const entry of entries) {
     if (!/^[a-z0-9-]+$/.test(entrySlug(entry.file))) throw new Error(`Invalid entry filename: ${entry.file}`);
     if (!entry.data.title || !entry.data.meta) throw new Error(`Entry needs title and meta: ${entry.file}`);
