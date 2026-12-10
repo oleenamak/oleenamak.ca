@@ -10,15 +10,16 @@
     const found = folderId && document.getElementById(folderId);
     const folder = found && found.classList.contains('folder') ? found : null;
 
-    // No folder chosen: the welcome screen on desktop, the team list on a phone.
-    const view = !folder ? 'folders' : entrySlug ? 'entry' : 'list';
+    // No folder chosen: the README on desktop, the team list on a phone.
+    // #readme opens the README on its own screen on a phone.
+    const view = folder ? (entrySlug ? 'entry' : 'list') : hash === 'readme' ? 'readme' : 'folders';
     root.dataset.view = view;
     root.dataset.open = folder ? folder.id : 'home';
 
     const article = folder &&
       ((entrySlug && document.getElementById(hash)) || folder.querySelector('article'));
 
-    document.querySelectorAll('.folder, article, #home').forEach(el => el.classList.remove('open'));
+    document.querySelectorAll('.folder, .folder article, #home').forEach(el => el.classList.remove('open'));
     (folder || home).classList.add('open');
     if (article) article.classList.add('open');
 
@@ -26,6 +27,8 @@
       if (folder && a.dataset.folder === folder.id) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });
+    const me = document.querySelector('.intro .me');
+    if (folder) me.removeAttribute('aria-current'); else me.setAttribute('aria-current', 'true');
     document.querySelectorAll('.list li a').forEach(a => {
       if (article && a.getAttribute('href') === '#' + article.id) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -35,7 +38,8 @@
 
     // On a phone each step replaces the screen, so move focus with it.
     if (!firstRun && phone.matches && view !== 'folders') {
-      const target = view === 'entry' ? article.querySelector('h3') : folder.querySelector('.folder-title');
+      const target = view === 'readme' ? home.querySelector('h3')
+        : view === 'entry' ? article.querySelector('h3') : folder.querySelector('.folder-title');
       target.focus({ preventScroll: true });
     }
     firstRun = false;

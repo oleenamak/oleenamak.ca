@@ -102,6 +102,7 @@ function renderCategory(category) {
 
 const home = await readMarkdown(path.join(root, 'content/home.md'));
 const profile = await readMarkdown(path.join(root, 'content/profile.md'));
+const readme = await readMarkdown(path.join(root, 'content/readme.md'));
 const teamDirectory = path.join(root, 'content/team');
 const categoryFolders = await readdir(teamDirectory, { withFileTypes: true });
 const categories = [];
@@ -132,8 +133,9 @@ const js = await readFile(path.join(root, 'site.js'));
 const replacements = {
   '{{home.title}}': escapeHtml(home.data.title),
   '{{home.description}}': escapeHtml(home.data.description),
-  '{{home.welcome}}': escapeHtml(home.data.welcome),
-  '{{home.hint}}': escapeHtml(home.data.hint),
+  '{{readme.title}}': escapeHtml(readme.data.title),
+  '{{readme.meta}}': escapeHtml(readme.data.meta),
+  '{{readme.body}}': collapsibleSections(marked.parse(readme.body)),
   '{{profile.name}}': escapeHtml(profile.data.name),
   '{{profile.role}}': escapeHtml(profile.data.role),
   '{{profile.lede}}': escapeHtml(profile.data.lede),
