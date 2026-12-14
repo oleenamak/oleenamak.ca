@@ -219,7 +219,10 @@
       <div id="gform">
         <div class="ghead">One more thing…</div>
         <p class="gmsg" id="gmsg"></p>
+        <p class="gsub" id="gask">Type your phone number to unlock it.</p>
+        <input id="gphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Your phone number" aria-label="Your phone number">
         <button class="gbtn" id="gbtn">Unlock my gift</button>
+        <p class="gerr" id="gerr" aria-live="polite"></p>
       </div>
       <div id="gdoneBox" hidden>
         <div class="ghead">Unlocked ✨</div>
@@ -238,7 +241,10 @@
 const GIFT={
   message:'A little something for the new place.',
   doneText:'Something’s on its way to you. Enjoy the new place!',
-  notifyUrl:''                       // optional: a Formspree form link to get an email when she unlocks it
+  notifyUrl:'',                      // optional: a Formspree form link to get an email when she unlocks it
+  // Her phone number is never stored here, only a salted, slow hash of its 10 digits (see set-phone.py).
+  phoneSalt:'hw-kathia-2026',
+  phoneHash:'e5b00a77373779136d3dc0048890af709313c49244aef28a6ff4f98f809d8859'                       // empty = no phone check
 };
 /* ======================================================= */
 const W=330, H=300, D=300;           // card: width, wall height, floor depth (90° pop-up)
@@ -895,11 +901,34 @@ async function ping(){
   const url=qs.get('notify')||GIFT.notifyUrl; if(!url)return;
   try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:'She opened the journal and unlocked her housewarming gift.',_subject:'🎁 Housewarming card: gift unlocked'})});}catch(e){}
 }
-gbtn.addEventListener('click',()=>{
-  gbtn.disabled=true;page.classList.remove('shake');void page.offsetWidth;page.classList.add('shake');
+// phone check: compare a PBKDF2 hash of the 10 digits she types with GIFT.phoneHash
+const gphone=$('#gphone'),gerr=$('#gerr');
+if(!GIFT.phoneHash){$('#gask').hidden=true;gphone.hidden=true;}
+function digits10(v){let d=String(v).replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return d;}
+async function phoneHash(d){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(d),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(GIFT.phoneSalt),iterations:200000,hash:'SHA-256'},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function wiggle(){page.classList.remove('shake');void page.offsetWidth;page.classList.add('shake');}
+async function unlock(){
+  if(gbtn.disabled)return;
+  if(GIFT.phoneHash){
+    const d=digits10(gphone.value);
+    if(d.length!==10){gerr.textContent='Type your full phone number.';wiggle();return;}
+    gbtn.disabled=true;gbtn.textContent='Checking…';gerr.textContent='';
+    let ok=false;try{ok=(await phoneHash(d))===GIFT.phoneHash;}catch(e){ok=false;}
+    gbtn.textContent='Unlock my gift';
+    if(!ok){gbtn.disabled=false;gerr.textContent='Hmm, that’s not the number we have. Try again?';wiggle();return;}
+    gphone.blur();
+  }
+  gbtn.disabled=true;wiggle();
   setTimeout(()=>{rain();showDone();gbtn.disabled=false;},480);
   lsSet('1');ping();
-});
+}
+gbtn.addEventListener('click',unlock);
+gphone.addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
 $('#gdoneBox').addEventListener('click',()=>{const r=page.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height*.45,26,2.2);});
 })();
 </script>
