@@ -241,7 +241,7 @@
 const GIFT={
   message:'A little something for the new place.',
   doneText:'Something’s on its way to you. Enjoy the new place!',
-  notifyUrl:'',                      // optional: a Formspree form link to get an email when she unlocks it
+  notifyUrl:'https://formsubmit.co/ajax/oleenamak@gmail.com', // FormSubmit, same endpoint as the buyer funnel gate
   // Her phone number is never stored here, only a salted, slow hash of its 10 digits (see set-phone.py).
   phoneSalt:'hw-kathia-2026',
   phoneHash:'e5b00a77373779136d3dc0048890af709313c49244aef28a6ff4f98f809d8859'                       // empty = no phone check
@@ -899,7 +899,14 @@ function rain(){
 }
 async function ping(){
   const url=qs.get('notify')||GIFT.notifyUrl; if(!url)return;
-  try{await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:'She opened the journal and unlocked her housewarming gift.',_subject:'🎁 Housewarming card: gift unlocked'})});}catch(e){}
+  try{
+    const data=new FormData();
+    data.append('message','She opened the journal and unlocked her housewarming gift.');
+    data.append('_subject','🎁 Housewarming card: Kathia unlocked');
+    data.append('source','Kathia housewarming card');
+    data.append('_template','table');
+    await fetch(url,{method:'POST',body:data,headers:{Accept:'application/json'}});
+  }catch(e){}
 }
 // phone check: compare a PBKDF2 hash of the 10 digits she types with GIFT.phoneHash
 const gphone=$('#gphone'),gerr=$('#gerr');
