@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make More Decisions · a decision engine you can try</title>
+<meta name="description" content="Paste a messy brain dump. The engine pulls out every to-do, idea and decision, routes each one with five flags, and only asks you about what actually needs you.">
+<style>
+:root{--ink:#171717;--muted:#666;--rule:#e5e5e5;--hover:#f5f5f5;--soft:#fafafa;--serif:Georgia,"Times New Roman",serif;--mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 var(--serif)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 20px 80px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:#bbb}
+h1{font-weight:400;font-size:38px;line-height:1.1;margin:0}
+h2{font-weight:400;font-size:21px;margin:0 0 6px}
+.kicker{font:500 12px/1.3 var(--mono);color:var(--muted);margin-bottom:14px}
+.lede{color:var(--muted);max-width:680px;margin:12px 0 0}
+.mono{font-family:var(--mono)}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.flag{font:11.5px/1 var(--mono);border:1px solid var(--ink);border-radius:999px;padding:5px 9px}
+.flag.off{border-color:var(--rule);color:var(--muted)}
+section{margin-top:40px}
+.panel{border:1px solid var(--rule);border-radius:8px;padding:18px}
+textarea{width:100%;min-height:190px;border:1px solid var(--rule);border-radius:6px;padding:12px;font:13px/1.55 var(--mono);color:var(--ink);resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:12.5px/1 var(--mono);border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px;padding:9px 12px;cursor:pointer}
+button:hover{background:var(--hover)}
+button.primary{background:var(--ink);color:#fff}
+button.primary:hover{background:#333}
+button.small{padding:6px 9px;font-size:11.5px}
+button.ghost{border-color:var(--rule)}
+button:disabled{opacity:.5;cursor:default}
+.hint{font:12px/1.5 var(--mono);color:var(--muted)}
+details{margin-top:14px}
+summary{font:12.5px var(--mono);cursor:pointer}
+input,select{font:12.5px var(--mono);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;background:#fff;color:var(--ink)}
+input[type=password]{min-width:280px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.kpi{padding:14px;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+.kpi .n{font-size:30px;line-height:1.1}
+.kpi .l{font:11px/1.35 var(--mono);color:var(--muted);margin-top:4px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi:nth-child(3){border-right:0}.kpi:nth-child(-n+3){border-bottom:1px solid var(--rule)}}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi{border-right:0;border-bottom:1px solid var(--rule)}}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.colhead{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.colhead .c{font:12px var(--mono);color:var(--muted)}
+.card{border:1px solid var(--rule);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.card.me{border-color:var(--ink)}
+.card.done{background:var(--soft);color:var(--muted)}
+.card .t{font-size:15.5px;line-height:1.35}
+.meta{font:11px/1.5 var(--mono);color:var(--muted);margin-top:6px}
+.meta b{color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.tag{font:10.5px/1 var(--mono);border:1px solid var(--ink);border-radius:999px;padding:4px 7px}
+.tag.k{border-color:var(--rule);color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.learn{margin-top:10px;display:grid;gap:6px}
+.learn input{width:100%}
+.out{font:11.5px/1.5 var(--mono);margin-top:8px;color:var(--ink)}
+.empty{font:12px var(--mono);color:var(--muted);padding:10px 0}
+.err{font:12px/1.5 var(--mono);color:#a11;margin-top:8px}
+ol.steps{padding-left:20px;margin:8px 0 0}
+ol.steps li{margin:4px 0}
+.foot{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;font:12px/1.6 var(--mono);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Make More Decisions · v1 demo</div>
+  <h1>Only see the decisions<br>that actually need you.</h1>
+  <p class="lede">Paste a messy brain dump. The engine pulls out every to-do, idea and decision, checks each one against five flags, and splits them: agents handle anything with no flag, and you only see the rest, each as one exact action with a default if you stay silent.</p>
+  <div class="flags" aria-label="The five flags">
+    <span class="flag">money</span><span class="flag">outside eyes</span><span class="flag">can't undo</span><span class="flag">speaks as me</span><span class="flag">my login or hands</span>
+  </div>
+
+  <section>
+    <h2>1 · Capture</h2>
+    <div class="panel">
+      <div class="row" style="margin-bottom:10px">
+        <span class="hint">Try a sample:</span>
+        <button class="small ghost" data-sample="founder">Founder's Monday</button>
+        <button class="small ghost" data-sample="growth">Growth team standup</button>
+        <button class="small ghost" data-sample="life">Life admin</button>
+      </div>
+      <label for="dump" class="hint">Your brain dump (one thought per line works best)</label>
+      <textarea id="dump" placeholder="- reply to the investor update&#10;- should we raise prices?&#10;- idea: referral loop&#10;- call the bank"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="run">Run the engine</button>
+        <button class="ghost" id="reset">Clear everything</button>
+        <span class="hint" id="mode">Mode: built-in rules (no AI, nothing leaves your browser)</span>
+      </div>
+      <details id="aibox">
+        <summary>Use AI extraction with your own key (optional)</summary>
+        <p class="hint">Paste an Anthropic or OpenAI API key. It stays in this tab's memory and goes only to that provider. It's never saved or sent anywhere else. Usage is billed to your account.</p>
+        <div class="row">
+          <input type="password" id="key" placeholder="sk-ant-… or sk-…" autocomplete="off" aria-label="API key">
+          <button class="small" id="loadModels">Load my models</button>
+          <select id="model" aria-label="Model"><option value="">no model loaded</option></select>
+        </div>
+        <div class="err" id="aierr" role="alert"></div>
+      </details>
+      <div class="err" id="runerr" role="alert"></div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>2 · Route, decide, ship, learn</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="cols">
+      <div>
+        <div class="colhead"><span class="mono" style="font-size:13px;font-weight:600">Needs you</span><span class="c" id="cMe"></span></div>
+        <div id="me"></div>
+      </div>
+      <div>
+        <div class="colhead"><span class="mono" style="font-size:13px;font-weight:600">Agents decide</span><span class="c" id="cAg"></span></div>
+        <div id="ag"></div>
+        <div class="colhead" style="margin-top:22px"><span class="mono" style="font-size:13px;font-weight:600">Ideas · keep or kill</span><span class="c" id="cId"></span></div>
+        <div id="ideas"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="small ghost" id="export">Copy all as markdown</button>
+      <span class="hint" id="exportMsg"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Capture.</b> Every line becomes an item: a task, a decision, an idea or a project.</li>
+      <li><b>Route.</b> Five flags decide who acts. No flag: an agent decides and logs it, and you can undo it. Any flag: it comes to you.</li>
+      <li><b>Decide.</b> Each ask is one exact action with Yes / Not now / No, the agent's own call, and a default if you don't answer.</li>
+      <li><b>Ship.</b> A yes approves that one action, nothing broader.</li>
+      <li><b>Learn.</b> An item isn't finished until it has a learning and a next action. That's the quality score.</li>
+      <li><b>Improve.</b> Every answer is compared with the agent's call. When it matches you 5 times in a row on a low-risk kind of decision, it asks to take that call over.</li>
+    </ol>
+    <p class="hint" style="margin-top:12px">In this demo the agents' work is simulated. The real version runs on agents that read your notes every hour and do the work. Want to run it on your own notes? Start with the <a href="pack/">setup pack</a> (one skill file, one database template).</p>
+  </section>
+
+  <div class="foot">
+    Built by <a href="/">Oleena Mak</a>. "Everything is just a test and getting feedback. It makes life more fun and rewarding, while also lowering the risk of many actions we need to take." Your items are saved only in this browser.
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const SAMPLES = {
+founder: `- [ ] Reply to the Series A lead with our updated metrics
+- Should we raise prices on the Pro plan from $49 to $79?
+- Idea: a referral loop where customers get a month free
+- Fix the broken signup link on the pricing page
+- Renew the Figma team plan before Friday
+- Write this week's changelog post
+- Cancel the unused Segment workspace?
+- Call the bank about the wire limit
+- Summarize the 12 churn interviews into themes
+- Maybe test a waitlist for the mobile app`,
+growth: `Launch the holiday email to all active users on Thursday
+Pull last month's activation rate by channel
+Draft three subject lines for the win-back campaign
+Do we pause the Meta ads that cost $40 per signup or keep them one more week?
+Post the case study on LinkedIn from the company page
+Set up the A/B test for the new onboarding checklist
+What if we gave new users a 7-day trial of the paid plan?
+Clean up duplicate contacts in the CRM
+Sign the annual contract with the data vendor`,
+life: `book dentist appointment
+should I keep paying for 3 streaming subscriptions or cut to one
+renew passport before the trip in March
+idea: start a monthly dinner with old coworkers
+text Sam happy birthday
+compare renters insurance quotes
+move my old photos to the backup drive
+lease ends in March, give notice or renew?`
+};
+const FLAGS = ["money","outside eyes","can't undo","speaks as me","my login or hands"];
+const RX = {
+  "money": /\$|\b(buy|pay|paying|purchase|prices?|subscriptions?|renew|budget|spend|cost|invoice|contract|fee|insurance)\b/i,
+  "outside eyes": /\b(send|post|publish|launch|email|announce|reply|tweet|share|pitch|changelog|case study|linkedin|to all)\b/i,
+  "can't undo": /\b(cancel|delete|sign|contract|terminate|quit|notice|lease|shut down)\b/i,
+  "speaks as me": /\b(reply|text|write|message|thank|intro|birthday|post|changelog|letter)\b/i,
+  "my login or hands": /\b(call|book|sign up|log ?in|bank|passport|dentist|visit|pick up|meet|record|appointment|password|in person)\b/i
+};
+const PREP = /^(compare|research|find|summari[sz]e|pull|draft|look (into|up)|check|list|outline|analy[sz]e|clean up|organi[sz]e|gather|fix|set up|move|update)\b/i;
+const LANES = [
+  ["Life admin", /\b(bank|rent|lease|dentist|tax|insurance|groceries|streaming|passport|birthday|dinner|photos|drive|appointment|car|flight|subscriptions?)\b/i],
+  ["Content", /\b(post|write|changelog|case study|linkedin|newsletter|blog|essay|video|subject lines?)\b/i],
+  ["Growth", /\b(price|prices|plan|customers?|users?|signups?|activation|churn|campaign|ads?|referral|trial|waitlist|crm|email|series a|investor|metrics)\b/i],
+  ["R&D", /\b(test|prototype|agent|ai|experiment|build|onboarding|app|workspace|vendor)\b/i]
+];
+let S = load();
+let aiKey = "";
+
+function load(){ try{ return JSON.parse(localStorage.getItem("mmd-demo-v1")) || {items:[],log:[]}; }catch(e){ return {items:[],log:[]}; } }
+function save(){ try{ localStorage.setItem("mmd-demo-v1", JSON.stringify(S)); }catch(e){} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+const inDays = n => { const d = new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+
+function splitLines(text){
+  const out = [];
+  text.split(/\n+/).forEach(raw => {
+    let l = raw.trim();
+    if (!l || /^#/.test(l)) return;
+    if (/^[-*•]?\s*\[x\]/i.test(l)) return;              // already done
+    l = l.replace(/^[-*•\d.)\s]+/, "").replace(/^\[\s?\]\s*/, "").trim();
+    if (l.length < 4) return;
+    if (l.length > 140) l.split(/(?<=[.!?])\s+(?=[A-Z])/).forEach(p => p.trim().length > 3 && out.push(p.trim()));
+    else out.push(l);
+  });
+  return out;
+}
+
+function classify(text){
+  let kind = "Task";
+  if (/^(idea:|what if|maybe)\b/i.test(text)) kind = "Idea";
+  else if (/\?\s*$|\bshould (i|we)\b|\bwhether\b|\bor not\b|\bdecide\b|\b(vs\.?|versus)\b|\b(keep|buy|cut|renew) or\b|\bor (keep|renew|skip|cut)\b/i.test(text)) kind = "Decision";
+  else if (/^(idea:|what if|maybe)|\b(idea|what if|could we|someday|explore)\b/i.test(text)) kind = "Idea";
+  else if (/^(launch|build|plan|redesign|rebuild|migrate)\b/i.test(text)) kind = "Project";
+  const prep = kind !== "Decision" && PREP.test(text);
+  const flags = prep ? [] : FLAGS.filter(f => RX[f].test(text));
+  const lane = (LANES.find(([,r]) => r.test(text)) || ["Other"])[0];
+  return normalize({text, kind, lane, flags, prep});
+}
+
+function normalize(it){
+  const flags = (it.flags || []).filter(f => FLAGS.includes(f));
+  const kind = ["Task","Decision","Idea","Project"].includes(it.kind) ? it.kind : "Task";
+  let status, call, yes, dflt, next;
+  if (kind === "Idea"){
+    status = "idea"; call = "Keep"; next = "Agent sketches a one-week test; you keep or kill it";
+  } else if (!flags.length){
+    status = "agent"; call = "Do it";
+    next = it.prep ? "Agent does the prep; anything that commits comes back as a card" : "Agent does it and logs it";
+  } else {
+    status = "me";
+    const hands = flags.includes("my login or hands");
+    if (kind === "Decision"){
+      call = (flags.includes("money") || flags.includes("can't undo")) ? "Not now" : "Yes";
+      yes = "Agent carries out: " + it.text.replace(/\?$/, "");
+      dflt = flags.includes("money") ? "No spend; ask again in a week" : "Hold; ask again in 3 days";
+    } else if (flags.includes("money") && !hands && !flags.includes("speaks as me")){
+      call = flags.includes("can't undo") ? "Not now" : "Yes";
+      yes = "Agent does it, including the spend: " + it.text;
+      dflt = "No spend; ask again in a week";
+    } else if (hands){
+      call = "Yes"; yes = "You do it (needs your hands or login); agent preps the details";
+      dflt = "Stays on your list; nudged in 3 days";
+    } else {
+      call = "Yes"; yes = "Agent drafts it; your Yes sends exactly that draft";
+      dflt = "Draft waits; nothing goes out";
+    }
+    next = hands ? "Your move: " + it.text : "Your call: Yes / Not now / No";
+  }
+  return {id: it.id || uid(), text: it.text, kind, lane: it.lane || "Other", flags, status,
+    call: it.call || call, yes: it.yes || yes, dflt: it.dflt || dflt, next: it.next || next,
+    due: inDays(kind === "Decision" ? 3 : 7), answer: null, done: false, learning: "", nextAction: ""};
+}
+
+/* ---------- AI extraction (optional, user's own key) ---------- */
+const provider = k => k.startsWith("sk-ant-") ? "anthropic" : "openai";
+function aHeaders(k){ return {"x-api-key":k,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"}; }
+async function loadModels(){
+  const k = $("#key").value.trim(); $("#aierr").textContent = "";
+  if (!k){ $("#aierr").textContent = "Paste a key first."; return; }
+  aiKey = k;
+  try{
+    const p = provider(k);
+    const r = p === "anthropic"
+      ? await fetch("https://api.anthropic.com/v1/models?limit=100", {headers: aHeaders(k)})
+      : await fetch("https://api.openai.com/v1/models", {headers: {"Authorization":"Bearer " + k}});
+    const j = await r.json();
+    if (!r.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("HTTP " + r.status));
+    const ids = (j.data || []).map(m => m.id).filter(id => p === "anthropic" || /^(gpt|o\d)/.test(id)).sort();
+    $("#model").innerHTML = ids.map(id => `<option>${esc(id)}</option>`).join("") || '<option value="">no models found</option>';
+    $("#mode").textContent = "Mode: AI extraction via " + (p === "anthropic" ? "Anthropic" : "OpenAI") + " (your key)";
+  }catch(e){ $("#aierr").textContent = "Couldn't load models: " + e.message; }
+}
+async function aiExtract(text){
+  const p = provider(aiKey), model = $("#model").value;
+  const prompt = `Extract every actionable item from this brain dump. Return ONLY a JSON array. Each element: {"text": short item in the writer's words, "kind": "Task"|"Decision"|"Idea"|"Project", "lane": "Growth"|"Content"|"R&D"|"Life admin"|"Other", "flags": subset of ["money","outside eyes","can't undo","speaks as me","my login or hands"], "call": the agent's own pick "Yes"|"Not now"|"No" for decisions, "yes": the exact action a Yes triggers, "dflt": what happens if no answer}.
+Flag rules: money = spends or commits money; outside eyes = sent, posted, published or seen by people outside; can't undo = irreversible; speaks as me = in the writer's own voice or relationships; my login or hands = needs their account, phone, presence or body. Research, drafting and prep work get no flags. Skip lines already done and pure reflection.
+Brain dump:
+${text}`;
+  const r = p === "anthropic"
+    ? await fetch("https://api.anthropic.com/v1/messages", {method:"POST", headers: aHeaders(aiKey), body: JSON.stringify({model, max_tokens: 4000, messages:[{role:"user", content: prompt}]})})
+    : await fetch("https://api.openai.com/v1/chat/completions", {method:"POST", headers: {"Authorization":"Bearer " + aiKey, "content-type":"application/json"}, body: JSON.stringify({model, messages:[{role:"user", content: prompt}]})});
+  const j = await r.json();
+  if (!r.ok) throw new Error((j.error && (j.error.message || j.error.type)) || ("HTTP " + r.status));
+  const out = p === "anthropic" ? (j.content || []).map(c => c.text || "").join("") : j.choices[0].message.content;
+  const arr = JSON.parse(out.slice(out.indexOf("["), out.lastIndexOf("]") + 1));
+  return arr.filter(x => x && x.text).map(normalize);
+}
+
+/* ---------- run ---------- */
+async function run(){
+  $("#runerr").textContent = "";
+  const text = $("#dump").value.trim();
+  if (!text){ $("#runerr").textContent = "Paste a brain dump or pick a sample first."; return; }
+  const btn = $("#run"); btn.disabled = true; btn.textContent = "Running…";
+  try{
+    let items;
+    if (aiKey && $("#model").value){
+      try{ items = await aiExtract(text); }
+      catch(e){ $("#runerr").textContent = "AI extraction failed (" + e.message + "). Used the built-in rules instead."; items = splitLines(text).map(classify); }
+    } else items = splitLines(text).map(classify);
+    const seen = new Set(S.items.map(i => i.text.toLowerCase()));
+    items.forEach(i => { if (!seen.has(i.text.toLowerCase())) S.items.push(i); });
+    save(); render();
+    $("#results").hidden = false; $("#results").scrollIntoView({behavior:"smooth", block:"start"});
+  } finally { btn.disabled = false; btn.textContent = "Run the engine"; }
+}
+
+/* ---------- actions ---------- */
+function act(id, what){
+  const it = S.items.find(i => i.id === id); if (!it) return;
+  if (["Yes","Not now","No","Keep","Kill"].includes(what)){
+    it.answer = what;
+    S.log.push({id, kind: it.kind, flags: it.flags, call: it.call, answer: what, match: it.call === what || (it.call === "Do it" && what === "Yes")});
+    if (what === "Kill" || what === "No") it.done = "closed";
+    if (what === "Keep"){ it.status = "agent"; it.next = "Agent runs the one-week test"; }
+    if (what === "Yes" && it.status === "me") it.next = it.yes || "Agent carries it out";
+    if (what === "Not now") it.next = "Parked; comes back on " + inDays(7);
+  }
+  if (what === "undo"){ it.status = "me"; it.call = "Yes"; it.yes = "Agent carries out: " + it.text; it.dflt = "Hold; ask again in 3 days"; it.next = "Your call: Yes / Not now / No"; }
+  if (what === "finish"){
+    const card = document.querySelector(`[data-card="${id}"]`);
+    it.learning = card.querySelector(".l1").value.trim(); it.nextAction = card.querySelector(".l2").value.trim();
+    it.done = "shipped";
+  }
+  if (what === "openDone"){ it._open = true; }
+  save(); render();
+}
+
+function card(it){
+  const tags = `<div class="tags"><span class="tag k">${esc(it.kind)}</span><span class="tag k">${esc(it.lane)}</span>${it.flags.map(f => `<span class="tag">${esc(f)}</span>`).join("")}</div>`;
+  let body = "", acts = "";
+  if (it.done === "shipped"){
+    body = `<div class="out">Done. Learning: ${it.learning ? esc(it.learning) : "<i>none written</i>"}<br>Next action: ${it.nextAction ? esc(it.nextAction) : "<i>none set</i>"}</div>`;
+  } else if (it.done === "closed"){
+    body = `<div class="out">Closed: ${esc(it.answer)}. Agent's call was "${esc(it.call)}".</div>`;
+  } else if (it._open){
+    body = `<div class="learn"><input class="l1" placeholder="What happened, and what did you learn?" aria-label="Learning"><input class="l2" placeholder="Next action, with a date" aria-label="Next action"></div>`;
+    acts = `<button class="small primary" data-act="finish" data-id="${it.id}">Close it</button>`;
+  } else if (it.status === "me" && !it.answer){
+    body = `<div class="meta">Yes does: <b>${esc(it.yes)}</b><br>Agent's call: <b>${esc(it.call)}</b> · If silent by ${it.due}: ${esc(it.dflt)}</div>`;
+    acts = ["Yes","Not now","No"].map(a => `<button class="small" data-act="${a}" data-id="${it.id}">${a}</button>`).join("");
+  } else if (it.status === "idea" && !it.answer){
+    body = `<div class="meta">Next: ${esc(it.next)}</div>`;
+    acts = `<button class="small" data-act="Keep" data-id="${it.id}">Keep</button><button class="small" data-act="Kill" data-id="${it.id}">Kill</button>`;
+  } else {
+    const who = it.answer ? `You said <b>${esc(it.answer)}</b> (agent's call: ${esc(it.call)})` : `Agent decided: <b>${esc(it.call)}</b>, logged`;
+    body = `<div class="meta">${who}<br>Next: ${esc(it.next)}</div>`;
+    acts = `<button class="small" data-act="openDone" data-id="${it.id}">Mark done</button>` + (it.status === "agent" && !it.answer ? `<button class="small ghost" data-act="undo" data-id="${it.id}">Undo: send to me</button>` : "");
+  }
+  return `<div class="card ${it.status === "me" ? "me" : ""} ${it.done ? "done" : ""}" data-card="${it.id}"><div class="t">${esc(it.text)}</div>${tags}${body}${acts ? `<div class="actions">${acts}</div>` : ""}</div>`;
+}
+
+function render(){
+  const I = S.items;
+  if (!I.length){ $("#results").hidden = true; return; }
+  $("#results").hidden = false;
+  const me = I.filter(i => i.status === "me"), ag = I.filter(i => i.status === "agent"), id = I.filter(i => i.status === "idea");
+  const order = a => a.slice().sort((x, y) => (!!x.done - !!y.done));
+  $("#me").innerHTML = order(me).map(card).join("") || '<div class="empty">Nothing needs you. That is the goal.</div>';
+  $("#ag").innerHTML = order(ag).map(card).join("") || '<div class="empty">No flag-free items yet.</div>';
+  $("#ideas").innerHTML = order(id).map(card).join("") || '<div class="empty">No open ideas.</div>';
+  const waiting = me.filter(i => !i.answer && !i.done).length;
+  $("#cMe").textContent = waiting + " waiting"; $("#cAg").textContent = ag.length + " items"; $("#cId").textContent = id.filter(i => !i.answer).length + " open";
+  const routedAway = I.filter(i => i.status !== "me").length;
+  const decisions = S.log.length + ag.filter(i => !i.answer).length;
+  const shipped = I.filter(i => i.done === "shipped");
+  const closedWell = shipped.filter(i => i.learning && i.nextAction).length;
+  const matches = S.log.filter(l => l.match).length;
+  const pct = (a, b) => b ? Math.round(100 * a / b) + "%" : "–";
+  const k = [
+    [I.length, "items captured"],
+    [pct(routedAway, I.length), "never needed you"],
+    [decisions, "decisions made (you + agents)"],
+    [waiting, "waiting on you"],
+    [pct(closedWell, shipped.length), `learning → next action (${closedWell}/${shipped.length} done)`],
+    [S.log.length ? pct(matches, S.log.length) : "–", `agent's call matched you (${matches}/${S.log.length})`]
+  ];
+  $("#kpis").innerHTML = k.map(([n, l]) => `<div class="kpi"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
+}
+
+function exportMd(){
+  const lines = ["| Item | Kind | Lane | Flags | Status | Answer | Learning | Next action |", "|---|---|---|---|---|---|---|---|"];
+  S.items.forEach(i => lines.push(`| ${i.text} | ${i.kind} | ${i.lane} | ${i.flags.join(", ")} | ${i.done || i.status} | ${i.answer || ""} | ${i.learning} | ${i.nextAction} |`));
+  const md = lines.join("\n");
+  const ok = () => $("#exportMsg").textContent = "Copied " + S.items.length + " items.";
+  if (navigator.clipboard) navigator.clipboard.writeText(md).then(ok, () => { $("#dump").value = md; $("#exportMsg").textContent = "Clipboard blocked; table placed in the text box."; });
+  else { $("#dump").value = md; $("#exportMsg").textContent = "Table placed in the text box."; }
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.sample){ $("#dump").value = SAMPLES[b.dataset.sample]; return; }
+  if (b.dataset.act){ act(b.dataset.id, b.dataset.act); return; }
+  if (b.id === "run") run();
+  if (b.id === "reset"){ S = {items:[], log:[]}; save(); render(); $("#dump").value = ""; }
+  if (b.id === "loadModels") loadModels();
+  if (b.id === "export") exportMd();
+});
+render();
+window.__mmd = {classify, splitLines, state: () => S};
+})();
+</script>
+</body>
+</html>

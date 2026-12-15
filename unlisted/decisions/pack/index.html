@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Decision engine · setup pack</title>
+<style>body{margin:0;font:15px/1.6 Georgia,serif;color:#171717}main{max-width:680px;margin:0 auto;padding:40px 20px}h1{font-weight:400;font-size:28px;margin:0 0 8px}code,.m{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:13px}a{color:inherit;text-underline-offset:3px}li{margin:6px 0}p.m{color:#666}</style></head>
+<body><main>
+<p class="m"><a href="../">← back to the demo</a></p>
+<h1>Run the decision engine on your own notes</h1>
+<p>Two files. Works with any agent that can read your notes and write to a database: Claude Code, Hermes, Codex, or similar.</p>
+<ol>
+<li><a href="decision-engine-SKILL.md"><code>decision-engine-SKILL.md</code></a>: the agent's instructions. Drop it into your agent's skills folder (for Claude Code: <code>~/.claude/skills/decision-engine/SKILL.md</code>).</li>
+<li><a href="template.md"><code>template.md</code></a>: the database fields and views. Build it in Notion, Airtable, Heptabase, or as a Markdown table.</li>
+</ol>
+<p><b>Then:</b> give your agent access to your notes and the database, schedule the sweep every hour, and only check the <b>Needs you</b> view.</p>
+<p class="m">Start small: one area of your life for one week. Review how often the agent's call matched yours, then widen what it decides on its own.</p>
+</main></body></html>
