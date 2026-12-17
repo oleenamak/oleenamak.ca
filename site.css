@@ -172,6 +172,19 @@ dd p + p { margin-top: 12px; }
 
 .soon { margin-top: 22px; padding-top: 14px; border-top: 1px dotted #bbb; font: 12px/1.5 var(--sans); color: var(--muted); }
 .entry-content > p, .entry-content > ul, .entry-content > ol { margin-top: 18px; }
+.entry-content ul, .entry-content ol { list-style: disc; padding-left: 22px; }
+.entry-content li { margin-top: 7px; }
+.entry-content li > ul, .entry-content li > ol { margin-top: 7px; }
+.entry-content table { width: 100%; border-collapse: collapse; margin: 22px 0; font-size: 15px; }
+.entry-content th, .entry-content td { border: 1px solid var(--rule); padding: 9px 11px; text-align: left; vertical-align: top; }
+.entry-content th { background: #f5f5f5; font: 11px/1.35 var(--sans); text-transform: uppercase; letter-spacing: .04em; }
+.entry-content tr:nth-child(even) td { background: #fafafa; }
+.entry-content > p > img, .entry-content > p > a > img, .entry-content > a > img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; margin: 22px 0 8px; }
+.entry-content a > img { cursor: zoom-in; }
+.lightbox { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; background: rgba(23, 23, 23, .92); padding: 24px; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 100%; max-height: 100%; width: auto; height: auto; border: 0; border-radius: 4px; }
+.lightbox-close { position: fixed; top: 16px; right: 20px; background: none; border: 0; color: #fff; font: 32px/1 var(--sans); cursor: pointer; }
 .entry-content ul, .entry-content ol { padding-left: 20px; }
 .entry-content li { margin-top: 7px; }
 .entry-content h4 { margin-top: 28px; font-size: 16px; }

@@ -3,9 +3,8 @@ title: Make More Decisions, And Better Decisions
 meta: Dec 17, 2026
 topic: AI
 order: 1
+snippet: What does great look like now that good is cheap? As AI raises the bar for execution, the difference between good and great shifts from producing work to deciding what is worth doing. My answer is to build a system that increases decision and learning velocity, and to make more decisions that teach us something.
 ---
-
-[Read the full article on its own page](/writing/make-more-decisions/)
 
 # Make More Decisions, And Better Decisions
 

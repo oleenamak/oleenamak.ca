@@ -56,17 +56,28 @@ function topics(entry) {
   return (Array.isArray(value) ? value : String(value).split(',')).map((t) => String(t).trim()).filter(Boolean);
 }
 
+// Clickable images: wrap markdown images so they open full size in the lightbox.
+function lightboxImages(html, base) {
+  return html.replace(/<img([^>]*)src="([^"]*)"([^>]*)>/g, (m, pre, src, post) => {
+    const full = new URL(src, base).href;
+    return `<a href="${full}" data-full="${full}"><img${pre}src="${src}"${post}></a>`;
+  });
+}
+
 function renderEntry(category, entry) {
   const slug = entrySlug(entry.file);
   const body = entry.body === 'Under construction.'
     ? '<p class="soon">Under construction.</p>'
     : collapsibleSections(marked.parse(entry.body));
+  const preview = entry.data.snippet
+    ? `<p>${escapeHtml(entry.data.snippet)}</p><p><a href="/writing/make-more-decisions/">Read the full article &rarr;</a></p>`
+    : body;
   return `
         <article id="${category.slug}/${slug}">
           <a class="back" href="#${category.slug}">${escapeHtml(category.data.title)}</a>
           <h3 tabindex="-1">${escapeHtml(entry.data.title)}</h3>
           <p class="meta">${escapeHtml(entry.data.meta)}${topics(entry).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
-          <div class="entry-content">${body}</div>
+          <div class="entry-content">${preview}</div>
         </article>`;
 }
 
@@ -154,7 +165,7 @@ await writeFile(path.join(output, 'index.html'), html);
 
 // Long-form entries also get a page of their own, with a way back to the site.
 const article = await readMarkdown(path.join(root, 'content/team/writing/make-more-decisions.md'));
-const articleBody = collapsibleSections(marked.parse(article.body));
+const articleBody = lightboxImages(marked.parse(article.body), 'https://oleenamak.ca/');
 const articlePage = `<!doctype html>
 <html lang="en">
 <head>
@@ -174,12 +185,18 @@ const articlePage = `<!doctype html>
       <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
       <div class="entry-content">${articleBody}</div>
     </article>
+    <div class="lightbox" role="dialog" aria-label="Image full size"><button class="lightbox-close" aria-label="Close">&times;</button><img></div>
+    <script src="/site.js?v={{jsVersion}}"></script>
+    <script>
+      // The lightbox script runs on load; nothing else to wire up here.
+    </script>
   </main>
 </div>
 </body>
 </html>`;
 await mkdir(path.join(output, 'writing/make-more-decisions'), { recursive: true });
-await writeFile(path.join(output, 'writing/make-more-decisions/index.html'), articlePage.replace('{{cssVersion}}', createHash('sha256').update(css).digest('hex').slice(0, 8)));
+const jsVersion = createHash('sha256').update(js).digest('hex').slice(0, 8);
+await writeFile(path.join(output, 'writing/make-more-decisions/index.html'), articlePage.replace('{{cssVersion}}', createHash('sha256').update(css).digest('hex').slice(0, 8)).replace('{{jsVersion}}', jsVersion));
 for (const file of ['site.css', 'site.js', 'favicon.png', 'apple-touch-icon.png', '404.html', 'CNAME', '.nojekyll']) {
   await copyFile(path.join(root, file), path.join(output, file));
 }

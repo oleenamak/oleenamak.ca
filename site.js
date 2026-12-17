@@ -146,3 +146,35 @@
     button.disabled = false;
   });
 })();
+
+// Image lightbox: images with a data-full attribute open full size in a dark overlay.
+(() => {
+  const links = document.querySelectorAll('a[data-full]');
+  if (!links.length) return;
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Image full size');
+  overlay.innerHTML = '<button class="lightbox-close" aria-label="Close">&times;</button><img>';
+  document.body.appendChild(overlay);
+  const img = overlay.querySelector('img');
+  const close = overlay.querySelector('.lightbox-close');
+  let opened = null;
+  function open(link) {
+    opened = link;
+    img.src = link.dataset.full;
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    close.focus();
+  }
+  function shut() {
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+    if (opened) opened.focus();
+    opened = null;
+  }
+  links.forEach((link) => link.addEventListener('click', (e) => { e.preventDefault(); open(link); }));
+  close.addEventListener('click', shut);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) shut(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
+})();
