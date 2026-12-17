@@ -187,7 +187,7 @@ const articlePage = `<!doctype html>
   </header>
   <main class="sheet" style="max-width: 760px; margin: 0 auto; padding: 24px 24px 96px">
     <article id="writing/make-more-decisions">
-      <h3>${escapeHtml(article.data.title)}</h3>
+      <h1>${escapeHtml(article.data.title)}</h1>
       <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
       <div class="entry-content">${articleBody}</div>
     </article>
