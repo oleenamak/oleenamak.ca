@@ -60,7 +60,7 @@ function topics(entry) {
 function lightboxImages(html, base) {
   return html.replace(/<img([^>]*)src="([^"]*)"([^>]*)>/g, (m, pre, src, post) => {
     const full = new URL(src, base).href;
-    return `<a href="${full}" data-full="${full}"><img${pre}src="${src}"${post}></a>`;
+    return `<a href="${full}" data-full="${full}" target="_blank" rel="noopener"><img${pre}src="${src}"${post}></a>`;
   });
 }
 

@@ -150,7 +150,7 @@
 // Image lightbox: images with a data-full attribute open full size in a dark overlay.
 (() => {
   const mount = () => {
-    const links = document.querySelectorAll('a[data-full]');
+    const links = Array.from(document.querySelectorAll('a[data-full]'));
     if (!links.length) return;
     if (document.querySelector('.lightbox')) return;
     const overlay = document.createElement('div');
