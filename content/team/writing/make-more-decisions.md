@@ -294,13 +294,9 @@ I was inspired by Jean-Michel Lemieux's example of engineering throughput rising
 
 I've extended this concept in the growth prototype with a database-derived dashboard that makes experimentation and validated learning the primary units of value. The headline is learning velocity, with decision velocity as an enabling metric.
 
-![The engine's dashboard](/assets/writing/dashboard.jpg)
-
-*The dashboard on the demo dataset: simulated outcomes with known true effects.*
-
 ![A tour of the engine's dashboard](/assets/writing/dashboard-tour.gif)
 
-*Click the image for a larger view.*
+*The dashboard on the demo dataset: simulated outcomes with known true effects.*Click the image for a larger view.*
 
 | Dimension | What I want to measure |
 | --- | --- |
