@@ -207,6 +207,7 @@ dd p + p { margin-top: 12px; }
   .js .entry-full { display: block; }
 .js .entry-full img { display: block; width: 100%; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; margin: 22px 0 8px; }
 .js .entry-full a > img { cursor: zoom-in; }
+.js .entry-full img { display: block !important; width: 100% !important; max-width: 100% !important; height: auto !important; }
   .js .entry-full > *:first-child { margin-top: 0; }
 }
 .entry-content a { text-underline-offset: 3px; }
