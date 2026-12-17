@@ -72,12 +72,16 @@ function renderEntry(category, entry) {
   const preview = entry.data.snippet
     ? `<p>${escapeHtml(entry.data.snippet)}</p><p><a href="/writing/make-more-decisions/">Read the full article &rarr;</a></p>`
     : body;
+  // Long-form entries show the full article on a phone, so images and sections are visible there.
+  const fullBody = entry.data.fullOnMobile
+    ? `<div class="entry-full">${body}</div>`
+    : '';
   return `
         <article id="${category.slug}/${slug}">
           <a class="back" href="#${category.slug}">${escapeHtml(category.data.title)}</a>
           <h3 tabindex="-1">${escapeHtml(entry.data.title)}</h3>
           <p class="meta">${escapeHtml(entry.data.meta)}${topics(entry).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
-          <div class="entry-content">${preview}</div>
+          <div class="entry-content">${preview}${fullBody}</div>
         </article>`;
 }
 

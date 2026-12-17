@@ -202,6 +202,11 @@ dd p + p { margin-top: 12px; }
 .entry-content h4 { margin: 24px 0 6px; font-size: 16px; }
 .entry-content > :first-child { margin-top: 0; }
 .entry-content > :last-child { margin-bottom: 0; }
+.entry-full { display: none; }
+@media (max-width: 859px) {
+  .js .entry-full { display: block; }
+  .js .entry-full > *:first-child { margin-top: 0; }
+}
 .entry-content a { text-underline-offset: 3px; }
 
 /* ---- First arrival: nothing selected yet ---- */
