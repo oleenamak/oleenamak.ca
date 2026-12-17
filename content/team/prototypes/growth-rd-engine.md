@@ -3,7 +3,7 @@ title: Growth R&D Engine
 meta: AI agents and experimentation
 order: 1
 ---
-
+![A tour of the engine's dashboard](/assets/writing/dashboard-tour.gif)
 An experimentation engine built for decision and learning velocity: agents propose the work, deterministic code validates it, authorizes it and computes it, and humans stay in control of the decisions that matter.
 
 I built it after realizing that the bottleneck in my own work was no longer producing output. It was deciding what to do next and being trusted to do it without checking everything myself. The engine makes the loop visible and auditable: what I expected, what happened, what I can conclude, and what changes next.
