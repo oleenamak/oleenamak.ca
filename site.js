@@ -149,36 +149,37 @@
 
 // Image lightbox: images with a data-full attribute open full size in a dark overlay.
 (() => {
-  const start = () => {
-  const links = document.querySelectorAll('a[data-full]');
-  if (!links.length) return;
-  const overlay = document.createElement('div');
-  overlay.className = 'lightbox';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-label', 'Image full size');
-  overlay.innerHTML = '<button class="lightbox-close" aria-label="Close">&times;</button><img>';
-  document.body.appendChild(overlay);
-  const img = overlay.querySelector('img');
-  const close = overlay.querySelector('.lightbox-close');
-  let opened = null;
-  function open(link) {
-    opened = link;
-    img.src = link.dataset.full;
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    close.focus();
-  }
-  function shut() {
-    overlay.classList.remove('open');
-    document.body.style.overflow = '';
-    if (opened) opened.focus();
-    opened = null;
-  }
-  links.forEach((link) => link.addEventListener('click', (e) => { e.preventDefault(); open(link); }));
+  const mount = () => {
+    const links = document.querySelectorAll('a[data-full]');
+    if (!links.length) return;
+    if (document.querySelector('.lightbox')) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'lightbox';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-label', 'Image full size');
+    overlay.innerHTML = '<button class="lightbox-close" aria-label="Close">&times;</button><img>';
+    document.body.appendChild(overlay);
+    const img = overlay.querySelector('img');
+    const close = overlay.querySelector('.lightbox-close');
+    let opened = null;
+    const shut = () => {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+      if (opened) opened.focus();
+      opened = null;
+    };
+    links.forEach((link) => link.addEventListener('click', (e) => {
+      e.preventDefault();
+      opened = link;
+      img.src = link.dataset.full;
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      close.focus();
+    }));
+    close.addEventListener('click', shut);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) shut(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
-  close.addEventListener('click', shut);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) shut(); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
 })();
