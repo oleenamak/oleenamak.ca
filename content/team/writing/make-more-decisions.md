@@ -298,6 +298,10 @@ I've extended this concept in the growth prototype with a database-derived dashb
 
 *The dashboard on the demo dataset: simulated outcomes with known true effects.*
 
+![A tour of the engine's dashboard](/assets/writing/dashboard-tour.gif)
+
+*Click the image for a larger view.*
+
 | Dimension | What I want to measure |
 | --- | --- |
 | Decision velocity | Material decisions resolved per week; median time from decision-ready to resolution |
