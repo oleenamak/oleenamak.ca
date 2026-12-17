@@ -4,23 +4,10 @@ meta: AI agents and experimentation
 order: 1
 ---
 ![A tour of the engine's dashboard](/assets/writing/dashboard-tour.gif)
+
 An experimentation engine built for decision and learning velocity: agents propose the work, deterministic code validates it, authorizes it and computes it, and humans stay in control of the decisions that matter.
 
 I built it after realizing that the bottleneck in my own work was no longer producing output. It was deciding what to do next and being trusted to do it without checking everything myself. The engine makes the loop visible and auditable: what I expected, what happened, what I can conclude, and what changes next.
-
-## The design
-
-**One loop, every step recorded.** Observe, hypothesize, prioritize, design, authorize, run, evaluate, learn, repeat. Each step leaves a record, so the next hypothesis starts from what the last experiment taught instead of from scratch.
-
-**Proposals are typed and rejected before they reach a human.** Hypotheses, plans and learnings are structured inputs validated by Pydantic. A plan that can't answer its own question fails validation instead of becoming a polished brief.
-
-**Feasibility is deterministic.** Power analysis and sample-size calculations run in tested Python, not in an LLM's reasoning. A design that needs 199 people per group and has 14 is rejected before it wastes anyone's time.
-
-**The plan is locked before data.** Once an experiment is authorized, its preregistration is hashed. Results can't be recorded for an experiment that never ran, and a retried action replays the first result instead of duplicating a side effect.
-
-**Governance is checked at the moment of execution.** Each action is scored on four risks, assigned a tier, and evaluated against policy, envelopes and a spend ledger. The verdict is allow, hold or deny. I approve scope once, not every action.
-
-**Agents are graded against known truth, not agreement.** The demo uses simulated outcomes with known true effects, so the engine's calls can be checked against the answer rather than against whether they match my instincts.
 
 ![The engine's architecture](assets/writing/fig2-layers.jpg)
 
