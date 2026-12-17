@@ -178,8 +178,14 @@ const articlePage = `<!doctype html>
 </head>
 <body>
 <div class="shell">
-  <main class="sheet" style="max-width: 760px; margin: 0 auto; padding: 40px 24px 96px">
-    <p><a class="back" href="/#writing">&larr; Writing</a></p>
+  <header class="art-head">
+    <a class="art-home" href="/" title="Back to oleenamak.ca">
+      <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.5V21h14V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>oleenamak.ca</span>
+    </a>
+    <a class="back" href="/#writing">&larr; Writing</a>
+  </header>
+  <main class="sheet" style="max-width: 760px; margin: 0 auto; padding: 24px 24px 96px">
     <article id="writing/make-more-decisions">
       <h3>${escapeHtml(article.data.title)}</h3>
       <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>

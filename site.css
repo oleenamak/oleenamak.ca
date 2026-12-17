@@ -171,6 +171,11 @@ dd p + p { margin-top: 12px; }
 .intro h1 small { display: block; margin-top: 3px; font: 11px/1.2 var(--sans); color: var(--muted); }
 
 .soon { margin-top: 22px; padding-top: 14px; border-top: 1px dotted #bbb; font: 12px/1.5 var(--sans); color: var(--muted); }
+.art-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 760px; margin: 0 auto; padding: 18px 24px; border-bottom: 1px solid var(--rule); }
+.art-home { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--sans); color: var(--muted); text-decoration: none; }
+.art-home:hover { color: var(--ink); }
+.home-icon { width: 16px; height: 16px; }
+.art-head .back { margin: 0; }
 .entry-content > p, .entry-content > ul, .entry-content > ol { margin-top: 18px; }
 .entry-content ul, .entry-content ol { list-style: disc; padding-left: 22px; }
 .entry-content li { margin-top: 7px; }
