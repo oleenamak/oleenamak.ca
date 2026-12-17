@@ -185,7 +185,6 @@ const articlePage = `<!doctype html>
       <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
       <div class="entry-content">${articleBody}</div>
     </article>
-    <div class="lightbox" role="dialog" aria-label="Image full size"><button class="lightbox-close" aria-label="Close">&times;</button><img></div>
     <script src="/site.js?v={{jsVersion}}"></script>
     <script>
       // The lightbox script runs on load; nothing else to wire up here.
