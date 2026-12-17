@@ -84,9 +84,13 @@ dd p + p { margin-top: 12px; }
   }
   .js .back::before { content: "\2190\00a0"; }
   .js[data-view="list"] .side, .js[data-view="entry"] .side { display: none; }
-  .js[data-view="folders"] .sheet { display: none; }
+  .js[data-view="folders"] .sheet { display: block; }
+  .js[data-view="folders"] #home { display: flex; }
+  .js[data-view="folders"] .folder { display: none; }
   .js[data-view="entry"] .list { display: none; }
   .js[data-view="list"] .entries { display: none; }
+  .js[data-view="list"] #home { display: none; }
+  .js[data-view="list"] .sheet { display: block; }
   .folders a { padding: 14px 0; }
   .js .list li a { padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .js .list ul { margin-top: 0; }
