@@ -149,6 +149,7 @@
 
 // Image lightbox: images with a data-full attribute open full size in a dark overlay.
 (() => {
+  const start = () => {
   const links = document.querySelectorAll('a[data-full]');
   if (!links.length) return;
   const overlay = document.createElement('div');
@@ -174,6 +175,9 @@
     opened = null;
   }
   links.forEach((link) => link.addEventListener('click', (e) => { e.preventDefault(); open(link); }));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
   close.addEventListener('click', shut);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) shut(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
