@@ -6,8 +6,6 @@ order: 1
 snippet: What does great look like now that good is cheap? As AI raises the bar for execution, the difference between good and great shifts from producing work to deciding what is worth doing. My answer is to build a system that increases decision and learning velocity, and to make more decisions that teach us something.
 ---
 
-# Make More Decisions, And Better Decisions
-
 *An operators memo on building an AI engine optimized for decision and learning velocity*
 
 
