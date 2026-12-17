@@ -1,7 +1,7 @@
 ---
 title: Growth R&D Engine
 meta: AI agents and experimentation
-order: 6
+order: 1
 ---
 
 An experimentation engine built for decision and learning velocity: agents propose the work, deterministic code validates it, authorizes it and computes it, and humans stay in control of the decisions that matter.

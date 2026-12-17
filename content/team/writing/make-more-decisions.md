@@ -2,8 +2,10 @@
 title: Make More Decisions, And Better Decisions
 meta: Dec 17, 2026
 topic: AI
-order: 8
+order: 1
 ---
+
+[Read the full article on its own page](/writing/make-more-decisions/)
 
 # Make More Decisions, And Better Decisions
 
@@ -60,7 +62,7 @@ At its core, the system is a closed loop:
 
 **Observe → Hypothesize → Prioritize → Design → Authorize → Run → Evaluate → Learn → Repeat**
 
-![Fig 1: the loop](assets/writing/fig1-loop.jpg)
+![Fig 1: the loop](/assets/writing/fig1-loop.jpg)
 
 *Fig 1: the loop. Agents do the work, code makes the calls, I set the bounds.*
 
@@ -77,7 +79,7 @@ I think of the architecture in seven layers, following the journey of a hypothes
 | 6. Evaluation and learning | Validates results, updates beliefs and informs the next decision | What did we learn, and what changes? |
 | 7. Measurement and feedback | Tracks velocity, quality, reliability and resource efficiency | Is the system getting better? |
 
-![Fig 2: seven layers, one data layer underneath](assets/writing/fig2-layers.jpg)
+![Fig 2: seven layers, one data layer underneath](/assets/writing/fig2-layers.jpg)
 
 *Fig 2: seven layers, one data layer underneath. Adds what runs in the engine today.*
 
@@ -198,7 +200,7 @@ For example, an approval envelope for a paid acquisition experiment could specif
 
 The engine maintains a spend ledger against the envelope. If \$450 has already been spent, an additional \$75 action would be denied. Envelopes can also expire or be revoked, and permissions are checked again on subsequent execution attempts. My current prototype demonstrates these controls through simulated execution.
 
-![Fig 3: how an agent knows it can act](assets/writing/fig3-governance.jpg)
+![Fig 3: how an agent knows it can act](/assets/writing/fig3-governance.jpg)
 
 *Fig 3: how an agent knows it can act. I approve the scope once, not every action.*
 
@@ -227,7 +229,7 @@ The challenge is coordinating these workflows reliably. In my current engine, an
 
 **Proposed → Validated → Authorized → Running → Completed or stopped → Evaluated → Closed**
 
-![Fig 4: code decides how an experiment moves](assets/writing/fig4-states.jpg)
+![Fig 4: code decides how an experiment moves](/assets/writing/fig4-states.jpg)
 
 *Fig 4: code decides how an experiment moves. Every transition is checked and written to an audit trail.*
 
@@ -256,7 +258,7 @@ My statistical engine checks validity issues such as sample-ratio mismatch (when
 
 The engine distinguishes five outcomes: positive, negative, informative neutral, inconclusive and invalid. An informative neutral result can rule out effects large enough to matter, whereas an inconclusive result hasn't resolved that uncertainty. An invalid result may teach us something about our instrumentation without telling us anything about our customers.
 
-![Fig 5: five outcomes, not two (illustrative numbers)](assets/writing/fig5-outcomes.jpg)
+![Fig 5: five outcomes, not two (illustrative numbers)](/assets/writing/fig5-outcomes.jpg)
 
 *Fig 5: five outcomes, not two (illustrative numbers).*
 
@@ -295,7 +297,7 @@ I was inspired by Jean-Michel Lemieux's example of engineering throughput rising
 
 I've extended this concept in the growth prototype with a database-derived dashboard that makes experimentation and validated learning the primary units of value. The headline is learning velocity, with decision velocity as an enabling metric.
 
-![The engine's dashboard](assets/writing/dashboard.jpg)
+![The engine's dashboard](/assets/writing/dashboard.jpg)
 
 *The dashboard on the demo dataset: simulated outcomes with known true effects.*
 

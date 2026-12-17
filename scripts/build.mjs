@@ -151,6 +151,35 @@ if (/\{\{[^}]+\}\}/.test(html)) throw new Error('Unfilled template placeholder r
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await writeFile(path.join(output, 'index.html'), html);
+
+// Long-form entries also get a page of their own, with a way back to the site.
+const article = await readMarkdown(path.join(root, 'content/team/writing/make-more-decisions.md'));
+const articleBody = collapsibleSections(marked.parse(article.body));
+const articlePage = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(article.data.title)} - Oleena Mak</title>
+<meta name="description" content="${escapeHtml(article.data.title)}">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/site.css?v={{cssVersion}}">
+</head>
+<body>
+<div class="shell">
+  <main class="sheet" style="max-width: 760px; margin: 0 auto; padding: 40px 24px 96px">
+    <p><a class="back" href="/#writing">&larr; Writing</a></p>
+    <article id="writing/make-more-decisions">
+      <h3>${escapeHtml(article.data.title)}</h3>
+      <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
+      <div class="entry-content">${articleBody}</div>
+    </article>
+  </main>
+</div>
+</body>
+</html>`;
+await mkdir(path.join(output, 'writing/make-more-decisions'), { recursive: true });
+await writeFile(path.join(output, 'writing/make-more-decisions/index.html'), articlePage.replace('{{cssVersion}}', createHash('sha256').update(css).digest('hex').slice(0, 8)));
 for (const file of ['site.css', 'site.js', 'favicon.png', 'apple-touch-icon.png', '404.html', 'CNAME', '.nojekyll']) {
   await copyFile(path.join(root, file), path.join(output, file));
 }
