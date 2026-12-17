@@ -187,6 +187,36 @@ const articlePage = `<!doctype html>
     </article>
     <script src="/site.js?v={{jsVersion}}"></script>
     <script>
+      // Standalone page: wire the lightbox directly so it works regardless of load timing.
+      (function () {
+        var links = document.querySelectorAll('a[data-full]');
+        if (!links.length) return;
+        var overlay = document.createElement('div');
+        overlay.className = 'lightbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-label', 'Image full size');
+        overlay.innerHTML = '<button class="lightbox-close" aria-label="Close">&times;</button><img>';
+        document.body.appendChild(overlay);
+        var img = overlay.querySelector('img');
+        var close = overlay.querySelector('.lightbox-close');
+        var opened = null;
+        function shut() { overlay.classList.remove('open'); document.body.style.overflow = ''; if (opened) opened.focus(); opened = null; }
+        links.forEach(function (a) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            opened = a;
+            img.src = a.dataset.full;
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            close.focus();
+          });
+        });
+        close.addEventListener('click', shut);
+        overlay.addEventListener('click', function (e) { if (e.target === overlay) shut(); });
+        addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
+      })();
+    </script>
+    <script>
       // The lightbox script runs on load; nothing else to wire up here.
     </script>
   </main>
