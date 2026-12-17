@@ -180,6 +180,6 @@
     overlay.addEventListener('click', (e) => { if (e.target === overlay) shut(); });
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
-  else mount();
+  if (document.readyState === 'complete') mount();
+  else addEventListener('load', mount, { once: true });
 })();
