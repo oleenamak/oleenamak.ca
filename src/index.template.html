@@ -31,7 +31,7 @@
 
   <aside class="side">
     <header class="intro">
-      <h1><a href="#"><svg class="bot" aria-hidden="true"><use href="#bot-founder"/></svg><span class="who-text"><span>{{profile.name}}</span><small>{{profile.role}}</small></span></a></h1>
+      <h1><a class="me" href="#readme"><svg class="bot" aria-hidden="true"><use href="#bot-founder"/></svg><span class="who-text"><span>{{profile.name}}</span><small>{{profile.role}}</small></span></a></h1>
       <p class="lede">{{profile.lede}}</p>
       <div class="profile-copy">{{profile.body}}</div>
     </header>
@@ -47,10 +47,15 @@
 
   <main class="sheet">
 
-    <section class="home" id="home" aria-label="Welcome">
-      <svg class="bot" aria-hidden="true"><use href="#bot-founder"/></svg>
-      <p class="home-title">{{home.welcome}}</p>
-      <p class="home-hint"><span class="arrow" aria-hidden="true">&larr; </span>{{home.hint}}</p>
+    <section class="home" id="home" aria-label="{{readme.title}}">
+      <div class="entries">
+        <article class="open" id="readme">
+          <a class="back" href="#">My team</a>
+          <h3 tabindex="-1">{{readme.title}}</h3>
+          <p class="meta">{{readme.meta}}</p>
+          <div class="entry-content">{{readme.body}}</div>
+        </article>
+      </div>
     </section>
 
 {{teamSections}}

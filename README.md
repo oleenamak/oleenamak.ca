@@ -4,7 +4,8 @@ This is a static personal website. Its text lives in Markdown files under `conte
 
 ## Update website copy
 
-- `content/home.md` contains the page title, search description, and welcome text.
+- `content/home.md` contains the page title and search description.
+- `content/readme.md` contains the README: the first thing visitors see, opened again by clicking my name.
 - `content/profile.md` contains the short bio in the left column.
 - `content/team/<section>/_category.md` contains a section's title, team role, short description, icon, and status.
 - `content/team/<section>/<entry>.md` contains an entry's title, label, and body. Write the body in Markdown.
