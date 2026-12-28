@@ -15,15 +15,13 @@ I built this system to make those decisions repeatable and traceable. My goal wa
 
 A system that models every growth bet as a chain of real numbers, simulates which one actually wins, and writes a test with its pass/fail rule locked in — before the test runs.
 
-### How it works
+#### How it works
 
 1. **Research** — Collect sources and evidence, then identify opportunities and draft claims.
 2. **Frame** — Define an initiative’s target and deadline. Map the conditions needed to reach it and connect each claim to a condition.
 3. **Design** — Grade the claim against an 11-criterion rubric. Check reach, baseline measurement, sample size, timing and guardrails before offering a plan.
 4. **Approve and run** — The owner confirms the plan and locks the decision rule before results arrive. Code calculates the outcome at the planned review points.
 5. **Learn** — The owner closes the test and approves the learning. The workbench retains the evidence, revisions and decision history.
-
-[Workflow diagram: investigate → model → simulate & choose → design & lock test]
 
 #### Under the hood
 
@@ -34,11 +32,11 @@ A system that models every growth bet as a chain of real numbers, simulates whic
 - **Research engine** - A standalone module models growth drivers, simulates alternatives and ranks potential interventions. I evaluated it against an AI-marketer baseline using synthetic companies. Its lever-selection logic has yet to be integrated into the live workbench.
 
 ## Key design decisions
-- **Deterministic calculations over LLM-generated scores** - I kept statistical calculations and decision thresholds in Python so identical inputs produce reproducible outputs. Claude handles interpretation and drafting. This requires more upfront work to formalize the logic, and the calculations remain only as reliable as their assumptions.
-- **Structured grading over open-ended critique** - I chose an 11-criterion rubric to make hypothesis quality easier to inspect and revise. The trade-off is that well-structured claims can score well despite weak evidence. In practice, I found that revisions sometimes plateaued when the underlying mechanism lacked support.
-- **Predefined decision rules over post-test interpretation** - I required owners to confirm success thresholds before launch to reduce the temptation to reinterpret results afterward. This limits flexibility when unexpected outcomes emerge, so the system preserves the option for an inconclusive result and requires approval for changes.
-- **Human approval over autonomous execution** - I kept launch and closure decisions with the owner because spending resources and interpreting business consequences require contextual judgment. This introduces review time but gives the owner control over consequential actions.
-- **A standalone research engine before integration** - I developed the driver-modeling engine separately so I could benchmark its recommendations against a frozen baseline. This made experimentation with the decision logic easier, while leaving the live workbench on a simpler grading workflow. The integration decision depends on whether the more complex engine improves decision quality enough to justify its cost.
+**Deterministic calculations over LLM-generated scores** - I kept statistical calculations and decision thresholds in Python so identical inputs produce reproducible outputs. Claude handles interpretation and drafting. This requires more upfront work to formalize the logic, and the calculations remain only as reliable as their assumptions.
+**Structured grading over open-ended critique** - I chose an 11-criterion rubric to make hypothesis quality easier to inspect and revise. The trade-off is that well-structured claims can score well despite weak evidence. In practice, I found that revisions sometimes plateaued when the underlying mechanism lacked support.
+**Predefined decision rules over post-test interpretation** - I required owners to confirm success thresholds before launch to reduce the temptation to reinterpret results afterward. This limits flexibility when unexpected outcomes emerge, so the system preserves the option for an inconclusive result and requires approval for changes.
+**Human approval over autonomous execution** - I kept launch and closure decisions with the owner because spending resources and interpreting business consequences require contextual judgment. This introduces review time but gives the owner control over consequential actions.
+**A standalone research engine before integration** - I developed the driver-modeling engine separately so I could benchmark its recommendations against a frozen baseline. This made experimentation with the decision logic easier, while leaving the live workbench on a simpler grading workflow. The integration decision depends on whether the more complex engine improves decision quality enough to justify its cost.
 
 ## Results & validation
 
