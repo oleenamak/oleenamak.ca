@@ -1,71 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="500" viewBox="0 0 940 500" role="img" aria-label="System diagram: sources feed Claude, which drafts and grades hypotheses; a Python decision engine sizes tests and applies locked rules; the owner approves launches and learnings; everything is written to a SQLite data layer with a hash-chained event log.">
 <title>How the Growth R&amp;D Engine fits together</title><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#171717"/></marker></defs>
 <rect x="0" y="0" width="150" height="150" rx="10" fill="#fff" stroke="#d4d4d4"/>
-<text x="14" y="24" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#171717">INPUTS</text>
-<text x="14" y="41" font-family="Georgia, serif" font-size="12" fill="#666">What we know</text>
+<text x="14" y="24" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#171717">Inputs</text>
+<text x="14" y="41" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11" fill="#666">What we know</text>
 <rect x="12" y="56" width="126" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="24" y="77.5" font-family="Georgia, serif" font-size="13" fill="#171717">Sources</text>
+<text x="24" y="77.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Sources</text>
 <rect x="12" y="100" width="126" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="24" y="121.5" font-family="Georgia, serif" font-size="13" fill="#171717">Company evidence</text>
+<text x="24" y="121.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Company evidence</text>
 <rect x="0" y="170" width="150" height="146" rx="10" fill="#fff" stroke="#d4d4d4" stroke-dasharray="4 4"/>
-<text x="14" y="194" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#171717">RESEARCH ENGINE</text>
-<text x="14" y="211" font-family="Georgia, serif" font-size="12" fill="#666">Not yet wired in</text>
+<text x="14" y="194" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#171717">Research engine</text>
+<text x="14" y="211" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11" fill="#666">Not yet wired in</text>
 <rect x="12" y="226" width="126" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="24" y="247.5" font-family="Georgia, serif" font-size="13" fill="#171717">Model drivers</text>
+<text x="24" y="247.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Model drivers</text>
 <rect x="12" y="270" width="126" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="24" y="291.5" font-family="Georgia, serif" font-size="13" fill="#171717">Rank interventions</text>
+<text x="24" y="291.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Rank interventions</text>
 <rect x="206" y="0" width="212" height="316" rx="10" fill="#fff" stroke="#d4d4d4"/>
-<text x="220" y="24" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#171717">AI REASONING</text>
-<text x="220" y="41" font-family="Georgia, serif" font-size="12" fill="#666">Claude, via MCP tools</text>
+<text x="220" y="24" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#171717">AI reasoning</text>
+<text x="220" y="41" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11" fill="#666">Claude, via MCP tools</text>
 <rect x="218" y="56" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="230" y="77.5" font-family="Georgia, serif" font-size="13" fill="#171717">Find opportunities</text>
+<text x="230" y="77.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Find opportunities</text>
 <rect x="218" y="100" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="230" y="121.5" font-family="Georgia, serif" font-size="13" fill="#171717">Draft hypotheses</text>
+<text x="230" y="121.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Draft hypotheses</text>
 <rect x="218" y="144" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="230" y="165.5" font-family="Georgia, serif" font-size="13" fill="#171717">Grade on 11 criteria</text>
+<text x="230" y="165.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Grade on 11 criteria</text>
 <rect x="218" y="188" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="230" y="209.5" font-family="Georgia, serif" font-size="13" fill="#171717">Propose revisions</text>
+<text x="230" y="209.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Propose revisions</text>
 <rect x="218" y="232" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="230" y="253.5" font-family="Georgia, serif" font-size="13" fill="#171717">Interpret results</text>
+<text x="230" y="253.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Interpret results</text>
 <rect x="474" y="0" width="212" height="316" rx="10" fill="#fff" stroke="#d4d4d4"/>
-<text x="488" y="24" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#171717">DECISION ENGINE</text>
-<text x="488" y="41" font-family="Georgia, serif" font-size="12" fill="#666">Python, deterministic</text>
+<text x="488" y="24" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#171717">Decision engine</text>
+<text x="488" y="41" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11" fill="#666">Python, deterministic</text>
 <rect x="486" y="56" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="498" y="77.5" font-family="Georgia, serif" font-size="13" fill="#171717">Size the experiment</text>
+<text x="498" y="77.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Size the experiment</text>
 <rect x="486" y="100" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="498" y="121.5" font-family="Georgia, serif" font-size="13" fill="#171717">Check reach &amp; timing</text>
+<text x="498" y="121.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Check reach &amp; timing</text>
 <rect x="486" y="144" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="498" y="165.5" font-family="Georgia, serif" font-size="13" fill="#171717">Set the decision rule</text>
+<text x="498" y="165.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Set the decision rule</text>
 <rect x="486" y="188" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="498" y="209.5" font-family="Georgia, serif" font-size="13" fill="#171717">Call the outcome</text>
+<text x="498" y="209.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Call the outcome</text>
 <rect x="486" y="232" width="188" height="34" rx="6" fill="#fafafa" stroke="#e5e5e5"/>
-<text x="498" y="253.5" font-family="Georgia, serif" font-size="13" fill="#171717">Allow inconclusive</text>
+<text x="498" y="253.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#171717">Allow inconclusive</text>
 <rect x="742" y="0" width="198" height="316" rx="10" fill="#171717" stroke="#171717"/>
-<text x="756" y="24" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#fafafa">HUMAN APPROVAL</text>
-<text x="756" y="41" font-family="Georgia, serif" font-size="12" fill="#a3a3a3">The owner, in the dashboard</text>
+<text x="756" y="24" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#fafafa">Human approval</text>
+<text x="756" y="41" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11" fill="#a3a3a3">The owner, in the dashboard</text>
 <rect x="754" y="56" width="174" height="34" rx="6" fill="#262626" stroke="#404040"/>
-<text x="766" y="77.5" font-family="Georgia, serif" font-size="13" fill="#fafafa">Approve the launch</text>
+<text x="766" y="77.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#fafafa">Approve the launch</text>
 <rect x="754" y="100" width="174" height="34" rx="6" fill="#262626" stroke="#404040"/>
-<text x="766" y="121.5" font-family="Georgia, serif" font-size="13" fill="#fafafa">Lock the decision rule</text>
+<text x="766" y="121.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#fafafa">Lock the decision rule</text>
 <rect x="754" y="144" width="174" height="34" rx="6" fill="#262626" stroke="#404040"/>
-<text x="766" y="165.5" font-family="Georgia, serif" font-size="13" fill="#fafafa">Close the test</text>
+<text x="766" y="165.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#fafafa">Close the test</text>
 <rect x="754" y="188" width="174" height="34" rx="6" fill="#262626" stroke="#404040"/>
-<text x="766" y="209.5" font-family="Georgia, serif" font-size="13" fill="#fafafa">Approve the learning</text>
+<text x="766" y="209.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#fafafa">Approve the learning</text>
 <rect x="754" y="232" width="174" height="34" rx="6" fill="#262626" stroke="#404040"/>
-<text x="766" y="253.5" font-family="Georgia, serif" font-size="13" fill="#fafafa">Re-approve any change</text>
-<line x1="150" y1="96" x2="204" y2="96" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="177.0" y="90" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">claims</text>
-<line x1="150" y1="243" x2="204" y2="243" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)" stroke-dasharray="3 3"/><text x="177.0" y="237" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">later</text>
-<line x1="418" y1="110" x2="472" y2="110" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="445.0" y="104" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">draft</text>
-<line x1="472" y1="170" x2="420" y2="170" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="446.0" y="164" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">revise</text>
-<line x1="686" y1="110" x2="740" y2="110" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="713.0" y="104" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">plan</text>
-<line x1="740" y1="170" x2="688" y2="170" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="714.0" y="164" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">locked</text>
-<line x1="740" y1="260" x2="688" y2="260" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="714.0" y="254" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="9.5" fill="#666">close</text>
+<text x="766" y="253.5" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#fafafa">Re-approve any change</text>
+<line x1="150" y1="96" x2="204" y2="96" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="177.0" y="90" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">claims</text>
+<line x1="150" y1="243" x2="204" y2="243" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)" stroke-dasharray="3 3"/><text x="177.0" y="237" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">later</text>
+<line x1="418" y1="110" x2="472" y2="110" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="445.0" y="104" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">draft</text>
+<line x1="472" y1="170" x2="420" y2="170" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="446.0" y="164" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">revise</text>
+<line x1="686" y1="110" x2="740" y2="110" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="713.0" y="104" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">plan</text>
+<line x1="740" y1="170" x2="688" y2="170" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="714.0" y="164" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">locked</text>
+<line x1="740" y1="260" x2="688" y2="260" stroke="#171717" stroke-width="1.2" marker-end="url(#ah)"/><text x="714.0" y="254" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="10" fill="#666">close</text>
 <line x1="75.0" y1="320" x2="75.0" y2="374" stroke="#a3a3a3" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/>
 <line x1="312.0" y1="320" x2="312.0" y2="374" stroke="#a3a3a3" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/>
 <line x1="580.0" y1="320" x2="580.0" y2="374" stroke="#a3a3a3" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/>
 <line x1="841.0" y1="320" x2="841.0" y2="374" stroke="#a3a3a3" stroke-width="1" marker-end="url(#ah)" marker-start="url(#ah)"/>
 <rect x="0" y="378" width="940" height="74" rx="10" fill="#f7f5f0" stroke="#e5e5e5"/>
-<text x="470" y="404" text-anchor="middle" font-family="SF Mono, ui-monospace, Menlo, monospace" font-size="10.5" letter-spacing=".04em" fill="#171717">DATA LAYER · SQLITE</text>
-<text x="470" y="430" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" fill="#333">evidence, initiatives, hypotheses, experiments and results, with an append-only, hash-chained event log</text>
-<text x="0" y="486" font-family="Georgia, serif" font-size="12.5" fill="#666">Claude recommends; Python decides by rule; only the owner can launch, close or change a confirmed test.</text>
+<text x="470" y="404" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-weight="700" font-size="11" fill="#171717">Data layer · SQLite</text>
+<text x="470" y="430" text-anchor="middle" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="12" fill="#333">evidence, initiatives, hypotheses, experiments and results, with an append-only, hash-chained event log</text>
+<text x="0" y="486" font-family="Verdana, Geneva, DejaVu Sans, sans-serif" font-size="11.5" fill="#666">Claude recommends; Python decides by rule; only the owner can launch, close or change a confirmed test.</text>
 </svg>
