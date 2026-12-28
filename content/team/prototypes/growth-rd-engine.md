@@ -1,6 +1,6 @@
 ---
 title: Growth R&D Engine
-meta: AI decision engine, benchmarked against a frozen AI competitor
+meta: AI-native experimentation engine
 order: 1
 specs:
   Who it's for: Growth teams deciding what to test next
