@@ -33,3 +33,7 @@ Visitors type a password into "Unlock your prototype" under Prototypes and go st
 An entry can add `category: Memo` (or `Article`, `Working thesis`, anything you like) to its top block. It shows under the date on the Writing page and at the top of the entry. Add `dek: One line about it` to set the line shown under the title on the Writing page; without it, the entry's opening words are used. Start a line with `> ` to set it as a quote, and `## ` headings make the table of contents beside a long entry.
 
 To take an entry off the site without deleting it, add `draft: true` to its top block. Remove the line to publish it again.
+
+## Project cards (R&D Labs)
+
+`layout: grid` in a section's `_category.md` shows its entries as cards, like `/prototypes/`. Each card uses the entry's first image as its picture (or set `image: /assets/file.jpg` in the entry's top block), its `meta` as the one-line description, and an optional `kind: Tool` (or `Product`, anything) shown after the card's number, as in "01 — Tool".

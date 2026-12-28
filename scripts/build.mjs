@@ -155,7 +155,9 @@ function sidebar(current) {
         const on = here && current.entry === entry.slug ? ' aria-current="page"' : '';
         return `<a class="tree-child" href="${entryUrl(section, entry)}"${on}>${escapeHtml(entry.data.title)}</a>`;
       }).join('');
-      return `<details open><summary class="tree-item">${chevron}${bot(section.data.icon)}<span>${title}</span></summary><div class="tree-children">${children}</div></details>`;
+      const onSection = here && !current.entry ? ' aria-current="page"' : '';
+      // The chevron opens and closes the folder; the name goes to the section's own page.
+      return `<details open><summary class="tree-item">${chevron}${bot(section.data.icon)}<a class="tree-link" href="${sectionUrl(section)}"${onSection}>${title}</a></summary><div class="tree-children">${children}</div></details>`;
     }
     const on = here ? ` aria-current="${current.entry ? 'true' : 'page'}"` : '';
     return `<a class="tree-item" href="${sectionUrl(section)}"${on}><span class="chev-space"></span>${bot(section.data.icon)}<span>${title}</span></a>`;
@@ -248,6 +250,36 @@ await writeFile(path.join(output, 'index.html'), page({
 // A page per section that has entries, listing them.
 for (const section of sections) {
   if (section.sidebar === 'soon' || !section.entries.length) continue;
+  // "layout: grid" in _category.md shows the entries as project cards with a picture each.
+  if (section.data.layout === 'grid') {
+    const cards = section.entries.map((entry, i) => {
+      const picture = entry.data.image ? rootPaths(`src="${entry.data.image}"`).slice(5, -1) : (entry.html.match(/<img[^>]*src="([^"]+)"/) || [])[1];
+      const number = String(i + 1).padStart(2, '0');
+      const kind = entry.data.kind ? ` — ${escapeHtml(entry.data.kind)}` : '';
+      return `
+      <li><a class="card" href="${entryUrl(section, entry)}">
+        <span class="card-picture">${picture ? `<img src="${escapeHtml(picture)}" alt="" loading="lazy">` : ''}</span>
+        <span class="card-kind">${number}${kind}</span>
+        <span class="card-title">${escapeHtml(entry.data.title)}</span>
+        <span class="card-line">${escapeHtml(entry.data.meta)}</span>
+      </a></li>`;
+    }).join('');
+    await writePage(sectionUrl(section), page({
+      title: `${section.data.title} - ${profile.data.name}`,
+      description: section.data.description || section.data.title,
+      urlPath: sectionUrl(section),
+      current: { section: section.slug },
+      body: `  <div class="page" style="gap: 40px">
+    <header class="index-head">
+      <h1>${escapeHtml(section.data.title)}</h1>
+      ${section.data.description ? `<p>${escapeHtml(section.data.description)}</p>` : ''}
+    </header>
+    <ul class="cards">${cards}
+    </ul>
+  </div>`,
+    }));
+    continue;
+  }
   const items = section.entries.map((entry) => {
     const type = categoryLabel(entry);
     return `

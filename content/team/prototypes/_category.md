@@ -6,4 +6,5 @@ icon: side-bets
 status: Ongoing
 order: 2
 sidebar: folder
+layout: grid
 ---
