@@ -5,68 +5,55 @@ order: 1
 ---
 ![A tour of the workbench's UI, walking a synthetic demo project](/assets/writing/growth-decision-engine-tour.gif)
 
-An AI system that reads a company's data, models every growth option as a chain of real numbers, and picks the one that actually wins — then writes a test with its ship/kill rule locked in before any result comes in.
+## The problem
 
-I built it after watching "AI growth" tools do the opposite: read the data, hand back a confident opinion, and stop. No numbers shown, no rule for judging the result, nothing that would change their mind. That isn't a decision. It's a guess with better formatting.
+A growth team deciding what to test needs to answer several questions. Which constraint is holding back the goal? What evidence supports the proposed change? Can the team reach enough people to learn anything before the deadline? What will it do if the result is inconclusive?
 
-![Three closed tests, each with its learning](/assets/writing/growth-decision-engine-result.jpg)
+I built this system to make those decisions repeatable and traceable. My goal was to increase the number of initiatives a team could evaluate without sacrificing decision quality.
 
-*The workbench's real interface, rebuilt as a static mockup and filled with made-up data on a project called "Demo," so the tour doesn't expose any client's real work.*
+## What I built
 
-## What it does
+A system that models every growth bet as a chain of real numbers, simulates which one actually wins, and writes a test with its pass/fail rule locked in — before the test runs.
 
-- **Models every option as a chain of numbers** — each one sourced and ranged, not a single guess.
-- **Simulates the outcome** thousands of times and picks whichever option wins at least 90% of the draws.
-- **Finds the crux number** when nothing clears that bar — the one input the decision actually hinges on — instead of forcing a pick.
-- **Scores test ideas against a rubric** before they're even eligible for test design: a specific change, a defined population, one real metric, a kill condition.
-- **Sizes every test with power math**, not a round number, and locks its ship/kill rule in exact figures before the test runs.
+### How it works
 
-## See it on a demo project
+1. **Research** — Collect sources and evidence, then identify opportunities and draft claims.
+2. **Frame** — Define an initiative’s target and deadline. Map the conditions needed to reach it and connect each claim to a condition.
+3. **Design** — Grade the claim against an 11-criterion rubric. Check reach, baseline measurement, sample size, timing and guardrails before offering a plan.
+4. **Approve and run** — The owner confirms the plan and locks the decision rule before results arrive. Code calculates the outcome at the planned review points.
+5. **Learn** — The owner closes the test and approves the learning. The workbench retains the evidence, revisions and decision history.
 
-The tour above is a static rebuild of the real workbench's UI — same layout, same CSS, same components — on a project called "Demo," filled with made-up data and labeled synthetic everywhere it appears, so I could show the system end to end without exposing a real client's numbers. The overview tracks one initiative, "20 employers score at least one candidate," against four ideas: three closed and one still running. Two decided tests — a trust check on the scoring itself, and an intro video — both cleared their bar and shipped. A third, a work-sample-led outreach message, missed its target and got dropped in favor of a shorter follow-up. The fourth, "handoff," is still live: the tour clicks into its design to show the whole plan a locked test carries — the hypothesis, the rates it wins or loses at, who's in it, the decision rule, and a live progress read at 51% of the way through.
+[Workflow diagram: investigate → model → simulate & choose → design & lock test]
 
-### Code checks the math, not the other way around
+#### Under the hood
 
-Claude drafts the model and writes the plan in plain language. Code independently computes the real numbers — sample size, evidence weighting, the simulation result — and overwrites anything Claude got wrong. Claude can't improvise a better-sounding number, even when it might be right. That rigidity is the point.
+- **Data layer** - SQLite stores company evidence, initiatives, hypotheses, experiments and results. An append-only, hash-chained event log preserves the history of changes and decisions.
+- **AI reasoning** - Claude reads source material, identifies opportunities, drafts hypotheses and proposes revisions. A separate grading step evaluates hypotheses against 11 criteria, including mechanism, expected effect and guardrails.
+- **Decision engine** - Python calculates experiment sizing, feasibility and decision thresholds. The engine checks whether a test can reach sufficient sample size within the available time and applies the decision rule at predefined review points.
+- **Human approval** - MCP tools expose the system to Claude, while a dashboard gives the owner a view of initiatives and experiments. Owners approve launches, confirm decision rules and review learnings. Changes to confirmed parameters require renewed approval.
+- **Research engine** - A standalone module models growth drivers, simulates alternatives and ranks potential interventions. I evaluated it against an AI-marketer baseline using synthetic companies. Its lever-selection logic has yet to be integrated into the live workbench.
 
-### The decision rule locks before the data arrives
+## Key design decisions
+- **Deterministic calculations over LLM-generated scores** - I kept statistical calculations and decision thresholds in Python so identical inputs produce reproducible outputs. Claude handles interpretation and drafting. This requires more upfront work to formalize the logic, and the calculations remain only as reliable as their assumptions.
+- **Structured grading over open-ended critique** - I chose an 11-criterion rubric to make hypothesis quality easier to inspect and revise. The trade-off is that well-structured claims can score well despite weak evidence. In practice, I found that revisions sometimes plateaued when the underlying mechanism lacked support.
+- **Predefined decision rules over post-test interpretation** - I required owners to confirm success thresholds before launch to reduce the temptation to reinterpret results afterward. This limits flexibility when unexpected outcomes emerge, so the system preserves the option for an inconclusive result and requires approval for changes.
+- **Human approval over autonomous execution** - I kept launch and closure decisions with the owner because spending resources and interpreting business consequences require contextual judgment. This introduces review time but gives the owner control over consequential actions.
+- **A standalone research engine before integration** - I developed the driver-modeling engine separately so I could benchmark its recommendations against a frozen baseline. This made experimentation with the decision logic easier, while leaving the live workbench on a simpler grading workflow. The integration decision depends on whether the more complex engine improves decision quality enough to justify its cost.
 
-Every test's ship/kill rule is written down in numbers before it runs. No one, including me, reinterprets a borderline result afterward. A genuinely ambiguous result stays ambiguous instead of getting rounded into a win.
+## Results & validation
 
-### Outside data can't outweigh real data
+**Methodology.** I built a second, frozen AI competitor — same model tier, same data access, same budget, zero visibility into my code or rules — and ran both against nine synthetic companies, each with a planted, known-correct answer. A blind judge (Claude Opus, shown both outputs unlabeled) scored accuracy and plan quality. Three rounds, each testing a real version of the system against worlds it hadn't seen before.
 
-An industry benchmark is capped at the weight of 10 real observations, then blended with whatever the company actually has. The more real data a company has, the less the outside number matters — automatically, not by someone's judgment call.
+| KPI | What it measures | System | Competitor |
+|---|---|---|---|
+| Decision accuracy | % correct on 9 unseen worlds | **100%** | 100% |
+| Consistency | % identical answer across reruns | **100%** | 100% |
+| Error rate | Mistakes per answer a human must catch | **0.1** | 0.4 |
+| Cost per decision | $ spent per decision | **$0.21** | $0.22 |
+| Time per decision | Minutes to a finished decision | **2.9 min** | 3.1 min |
+| Plan executability | Judge score, "runnable Monday" (of 2) | 1.1 | **1.8** |
 
-## Results: benchmarked against a strong AI competitor
-
-I didn't trust my own read on whether this was any good. So I built a second, frozen AI competitor — same model, same data, same budget, no visibility into my code or rules — and ran both against nine synthetic companies with a planted, known-correct answer. A blind judge scored accuracy and plan quality, across three rounds.
-
-**Round 1 — lost, 6 calls to 0.** The investigation worked, but the readout hid its reasoning, blended evidence by eye instead of by rule, and once called "no test needed" on conclusive data. The competitor always showed its number and always proposed a real test.
-
-**Round 2 — decisions leveled**, after fixing the evidence rule and the readout. Both sides picked the right option on three new worlds. The system still lost on trust — vague answers where a number was expected.
-
-**Round 3**, after making Claude write the plan from code's numbers instead of assembling it from fragments:
-
-<div class="stat-grid">
-<div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">Right choice, on worlds neither side had seen before — tied with the competitor</div></div>
-<div class="stat-card"><div class="stat-num">↓75%</div><div class="stat-label">Fewer mistakes per answer a human has to catch — 0.1 vs. 0.4</div></div>
-<div class="stat-card"><div class="stat-num">$0.21</div><div class="stat-label">Cost per decision, in 2.9 minutes — essentially a wash against $0.22 / 3.1 min</div></div>
-</div>
-
-### Full numbers from Round 3
-
-| KPI | System | Competitor |
-|---|---|---|
-| Decision accuracy (9 unseen worlds) | 100% | 100% |
-| Consistency across reruns | 100% | 100% |
-| Errors per answer | 0.1 | 0.4 |
-| Cost / time per decision | $0.21 / 2.9 min | $0.22 / 3.1 min |
-| Plan executability ("runnable Monday," of 2) | 1.1 | 1.8 |
-
-The one real gap: **plan executability.** 1.1 vs. 1.8 means the competitor's test plans are closer to something a person could run unedited, while the system's plans more often carry a mismatched method, an undersized sample, or a missing control group — a named bug in one module, not a vague one.
-
-*This is a synthetic benchmark on nine made-up companies with a planted correct answer — directional, not proof. It hasn't run on a real company's noisy data yet.*
-
-## Why I built it this way
-
-I assumed the hard part was the decision and the plan was just paperwork. The benchmark said otherwise — decisions leveled out fast once the evidence rule was fixed. What's still unsolved is turning a correct decision into a plan someone can run without translating it first. That's next: fix the test-design step, rerun the benchmark, then try it on one real company instead of nine synthetic ones.
+**What this means:**
+- **Fewer mistakes.** 0.1 vs. 0.4 errors per answer is roughly a 75% drop in the number of mistakes a human would have to catch before trusting the output.
+- **Cost and speed are a wash.** The added rigor — simulation, rubric checks, locked rules — doesn't cost extra time or money.
+- **The real gap is executability.** A 1.1-vs-1.8 score means the competitor's test plans are closer to something a person could run unedited, while the system's plans more often carry a mismatched method, an undersized sample, or a missing control group.
