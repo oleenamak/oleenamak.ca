@@ -3,15 +3,15 @@ title: Growth Decision Engine
 meta: AI decision engine, benchmarked against a frozen AI competitor
 order: 1
 ---
-![A tour of the engine, run on a demo company with made-up numbers](/assets/writing/growth-decision-engine-tour.gif)
+![A tour of the actual workbench, on a synthetic demo project](/assets/writing/growth-decision-engine-tour.gif)
 
 An AI system that reads a company's data, models every growth option as a chain of real numbers, and picks the one that actually wins — then writes a test with its ship/kill rule locked in before any result comes in.
 
 I built it after watching "AI growth" tools do the opposite: read the data, hand back a confident opinion, and stop. No numbers shown, no rule for judging the result, nothing that would change their mind. That isn't a decision. It's a guess with better formatting.
 
-![The decision, locked before the test runs](/assets/writing/growth-decision-engine-decision.jpg)
+![A locked test, closed, with its learning](/assets/writing/growth-decision-engine-result.jpg)
 
-*Fernbank Coffee Co. is a made-up company with made-up numbers — the tour above walks through a full run on it.*
+*Real screens from the live workbench — on "Acme Hiring (demo)," a pilot project built with made-up data and made-up results specifically to show the system end to end.*
 
 ## What it does
 
@@ -21,9 +21,9 @@ I built it after watching "AI growth" tools do the opposite: read the data, hand
 - **Scores test ideas against a rubric** before they're even eligible for test design: a specific change, a defined population, one real metric, a kill condition.
 - **Sizes every test with power math**, not a round number, and locks its ship/kill rule in exact figures before the test runs.
 
-## See it on a demo company
+## See it on a demo project
 
-The tour above is a run on Fernbank Coffee Co. — a subscription coffee brand I made up, with made-up numbers, to show the system end to end. Investigate turns up more headroom in reactivating 9,400 lapsed subscribers than in buying new ones at the current $42 cost. Model & simulate shows why: the win-back campaign wins in 92% of 10,000 simulated outcomes. Decision locks that in, and names the one number — the win-back rate — that could flip it. Test, locked writes the ship and kill rule in exact figures before a single message goes out.
+The tour above is the real workbench, on a pilot called "Acme Hiring (demo)" — made-up data, made-up results, labeled synthetic everywhere it appears, built specifically to show the system end to end with no real company involved. The overview shows one initiative and its conditions: what has to be true for "20 employers score at least one candidate" to happen, ranked by how critical each one is and how unsure I am of it. One idea — leading outreach with a real work sample — scores a 0.7/10 confidence and a priority of 1.86, good enough to test but not yet proven. A separate idea, "hiring managers trust Acme's scores," already ran: locked at 160 companies, a win bar of 55%, ship if it clears that bar. It closed at 61% — "it works" — with the next action written down before I had to decide it myself: make it the default.
 
 ### Code checks the math, not the other way around
 
