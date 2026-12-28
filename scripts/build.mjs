@@ -216,22 +216,12 @@ await mkdir(output, { recursive: true });
 
 // Home: the intro, the work history, and the latest writing.
 const work = bySlug.work;
-const writing = bySlug.writing;
 const workRows = work ? `
     <section id="work" aria-labelledby="work-label">
       <h2 class="label" id="work-label">${escapeHtml(work.data.title)}</h2>
       <ul class="rows">${work.entries.map((entry) => `
-        <li><a class="row stack" href="${entryUrl(work, entry)}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></a></li>`).join('')}
+        <li class="row stack"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></li>`).join('')}
       </ul>
-    </section>` : '';
-const latest = writing ? writing.entries.slice(0, Number(home.data.latestCount ?? 3)) : [];
-const writingRows = writing ? `
-    <section aria-labelledby="writing-label">
-      <h2 class="label" id="writing-label">Latest writing</h2>
-      <ul class="rows">${latest.map((entry) => `
-        <li><a class="row" href="${entryUrl(writing, entry)}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></a></li>`).join('')}
-      </ul>
-      <a class="more" href="${sectionUrl(writing)}">All ${writing.entries.length} essays &rarr;</a>
     </section>` : '';
 // Old links used #section/entry on the homepage; send them to the page that replaced them.
 const oldLinks = {};
@@ -251,7 +241,7 @@ await writeFile(path.join(output, 'index.html'), page({
     <section class="intro-copy" aria-label="About">
       <h1 class="visually-hidden">${escapeHtml(profile.data.name)}</h1>
       ${marked.parse(profile.body)}
-    </section>${workRows}${writingRows}
+    </section>${workRows}
   </div>`,
 }));
 
