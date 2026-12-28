@@ -1,6 +1,6 @@
 ---
 title: Improving legibility
-meta: Dec 28, 2026
+meta: Sept 18, 2026
 category: Memo
 order: 0
 ---
