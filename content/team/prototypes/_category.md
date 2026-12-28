@@ -1,7 +1,7 @@
 ---
 title: R&D Labs
 agent: Bets Engineer
-description: Experimentation and testing
+description: Building tools and projects for thinking, learning, and experimentation
 icon: side-bets
 status: Ongoing
 order: 2
