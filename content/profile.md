@@ -2,6 +2,7 @@
 name: Oleena Mak
 role: Chief Bets Officer
 lede: Growth operator, 0-1 builder, experimenter
+analytics: G-WJ0RXWSZ71
 ---
 
 Hi, my name is Oleena. I'm a growth operator for early-stage startups. 
