@@ -1,38 +1,72 @@
 ---
-title: Growth R&D Engine
-meta: AI agents and experimentation
+title: Growth Decision Engine
+meta: AI decision engine, benchmarked against a frozen AI competitor
 order: 1
 ---
-![A tour of the engine's dashboard](/assets/writing/dashboard-tour.gif)
+![A tour of the engine, run on a demo company with made-up numbers](/assets/writing/growth-decision-engine-tour.gif)
 
-An experimentation engine built for decision and learning velocity: agents propose the work, deterministic code validates it, authorizes it and computes it, and humans stay in control of the decisions that matter.
+An AI system that reads a company's data, models every growth option as a chain of real numbers, and picks the one that actually wins — then writes a test with its ship/kill rule locked in before any result comes in.
 
-I built it after realizing that the bottleneck in my own work was no longer producing output. It was deciding what to do next and being trusted to do it without checking everything myself. The engine makes the loop visible and auditable: what I expected, what happened, what I can conclude, and what changes next.
+I built it after watching "AI growth" tools do the opposite: read the data, hand back a confident opinion, and stop. No numbers shown, no rule for judging the result, nothing that would change their mind. That isn't a decision. It's a guess with better formatting.
 
-![The engine's architecture](assets/writing/fig2-layers.jpg)
+![The decision, locked before the test runs](/assets/writing/growth-decision-engine-decision.jpg)
 
-*Seven layers, one data layer underneath, and what runs in the engine today.*
+*Fernbank Coffee Co. is a made-up company with made-up numbers — the tour above walks through a full run on it.*
 
 ## What it does
 
-- **Proposes and prioritizes** opportunities with a weighted score and a value-of-information check, kept separate from whether an action is safe.
-- **Validates designs** for sample size, duration and decision rules, and rejects underpowered tests instead of launching them.
-- **Runs the governance loop**: risk tiers, approval envelopes, budgets, expiry and revocation.
-- **Executes through a state machine**, with an audit trail for every transition and every action's policy version.
-- **Evaluates results** as one of five outcomes: positive, negative, informative neutral, inconclusive or invalid. A neutral result rules effects out; an inconclusive one doesn't; an invalid one says nothing about customers.
-- **Learns** by updating beliefs and seeding the next experiment, with subjective confidence labeled as such.
+- **Models every option as a chain of numbers** — each one sourced and ranged, not a single guess.
+- **Simulates the outcome** thousands of times and picks whichever option wins at least 90% of the draws.
+- **Finds the crux number** when nothing clears that bar — the one input the decision actually hinges on — instead of forcing a pick.
+- **Scores test ideas against a rubric** before they're even eligible for test design: a specific change, a defined population, one real metric, a kill condition.
+- **Sizes every test with power math**, not a round number, and locks its ship/kill rule in exact figures before the test runs.
 
-## Try it
+## See it on a demo company
 
-The engine is open source and runs locally with a demo dataset, so you can see the whole loop and check its math:
+The tour above is a run on Fernbank Coffee Co. — a subscription coffee brand I made up, with made-up numbers, to show the system end to end. Investigate turns up more headroom in reactivating 9,400 lapsed subscribers than in buying new ones at the current $42 cost. Model & simulate shows why: the win-back campaign wins in 92% of 10,000 simulated outcomes. Decision locks that in, and names the one number — the win-back rate — that could flip it. Test, locked writes the ship and kill rule in exact figures before a single message goes out.
 
-- Repository: [github.com/oleenamak/growth-rd-engine](https://github.com/oleenamak/growth-rd-engine)
-- Run the demo: clone, install with uv, and run `make demo`. The dashboard is written to `site/`.
-- Tests: 52 passing in about two seconds, with the statistics checked against SciPy and statsmodels.
-- Architecture and methods: see `docs/ARCHITECTURE.md` and `docs/METHODS.md` in the repo, including what doesn't hold up, such as the sample-ratio mismatch check being weak at small losses.
+### Code checks the math, not the other way around
 
-The demo uses a fictional product and simulated outcomes. The real experiments I'm running now are separate: a launch feedback test and an X format test, both registered in the engine and both holding until I approve them.
+Claude drafts the model and writes the plan in plain language. Code independently computes the real numbers — sample size, evidence weighting, the simulation result — and overwrites anything Claude got wrong. Claude can't improvise a better-sounding number, even when it might be right. That rigidity is the point.
+
+### The decision rule locks before the data arrives
+
+Every test's ship/kill rule is written down in numbers before it runs. No one, including me, reinterprets a borderline result afterward. A genuinely ambiguous result stays ambiguous instead of getting rounded into a win.
+
+### Outside data can't outweigh real data
+
+An industry benchmark is capped at the weight of 10 real observations, then blended with whatever the company actually has. The more real data a company has, the less the outside number matters — automatically, not by someone's judgment call.
+
+## Results: benchmarked against a strong AI competitor
+
+I didn't trust my own read on whether this was any good. So I built a second, frozen AI competitor — same model, same data, same budget, no visibility into my code or rules — and ran both against nine synthetic companies with a planted, known-correct answer. A blind judge scored accuracy and plan quality, across three rounds.
+
+**Round 1 — lost, 6 calls to 0.** The investigation worked, but the readout hid its reasoning, blended evidence by eye instead of by rule, and once called "no test needed" on conclusive data. The competitor always showed its number and always proposed a real test.
+
+**Round 2 — decisions leveled**, after fixing the evidence rule and the readout. Both sides picked the right option on three new worlds. The system still lost on trust — vague answers where a number was expected.
+
+**Round 3**, after making Claude write the plan from code's numbers instead of assembling it from fragments:
+
+<div class="stat-grid">
+<div class="stat-card"><div class="stat-num">100%</div><div class="stat-label">Right choice, on worlds neither side had seen before — tied with the competitor</div></div>
+<div class="stat-card"><div class="stat-num">↓75%</div><div class="stat-label">Fewer mistakes per answer a human has to catch — 0.1 vs. 0.4</div></div>
+<div class="stat-card"><div class="stat-num">$0.21</div><div class="stat-label">Cost per decision, in 2.9 minutes — essentially a wash against $0.22 / 3.1 min</div></div>
+</div>
+
+### Full numbers from Round 3
+
+| KPI | System | Competitor |
+|---|---|---|
+| Decision accuracy (9 unseen worlds) | 100% | 100% |
+| Consistency across reruns | 100% | 100% |
+| Errors per answer | 0.1 | 0.4 |
+| Cost / time per decision | $0.21 / 2.9 min | $0.22 / 3.1 min |
+| Plan executability ("runnable Monday," of 2) | 1.1 | 1.8 |
+
+The one real gap: **plan executability.** 1.1 vs. 1.8 means the competitor's test plans are closer to something a person could run unedited, while the system's plans more often carry a mismatched method, an undersized sample, or a missing control group — a named bug in one module, not a vague one.
+
+*This is a synthetic benchmark on nine made-up companies with a planted correct answer — directional, not proof. It hasn't run on a real company's noisy data yet.*
 
 ## Why I built it this way
 
-Execution is cheap now. You can ship ten things a day. But if nothing you ship changes your next decision, you're just producing faster. The engine is an attempt to make the learning the product: a system whose unit of value is a validated, decision-relevant learning, and whose autonomy expands only when its reliability has been demonstrated.
+I assumed the hard part was the decision and the plan was just paperwork. The benchmark said otherwise — decisions leveled out fast once the evidence rule was fixed. What's still unsolved is turning a correct decision into a plan someone can run without translating it first. That's next: fix the test-design step, rerun the benchmark, then try it on one real company instead of nine synthetic ones.
