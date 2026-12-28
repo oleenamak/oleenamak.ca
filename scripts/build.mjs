@@ -237,7 +237,7 @@ await writeFile(path.join(output, 'index.html'), page({
   urlPath: '/',
   current: { home: true },
   head: redirectScript,
-  body: `  <div class="page">
+  body: `  <div class="page home-page">
     <section class="intro-copy" aria-label="About">
       <h1 class="visually-hidden">${escapeHtml(profile.data.name)}</h1>
       ${marked.parse(profile.body)}

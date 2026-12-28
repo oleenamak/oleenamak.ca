@@ -17,6 +17,7 @@
   --t-small: 13px;   /* summaries, tables */
   --t-ui: 12px;    /* sidebar */
   --t-mono: 11px;  /* labels, dates, captions */
+  --home-col: 640px; /* one column width for everything on the homepage */
 }
 
 * { box-sizing: border-box; }
@@ -72,7 +73,8 @@ details[open] > summary .chev { transform: rotate(90deg); }
 
 /* ---- Home ---- */
 .page { max-width: 920px; display: flex; flex-direction: column; gap: 64px; }
-.intro-copy { max-width: 620px; font-size: var(--t-lead); line-height: 1.65; color: #333; }
+.home-page { max-width: var(--home-col); }
+.intro-copy { max-width: var(--home-col); font-size: var(--t-lead); line-height: 1.65; color: #333; }
 .intro-copy p + p { margin-top: 16px; }
 .label { margin-bottom: 10px; font: var(--t-mono)/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .rows { list-style: none; }
