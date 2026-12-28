@@ -1,9 +1,9 @@
 ---
 title: Newsletter
 agent: Correspondent
-description: Coming soon
+description: Chief Bets Officer on Substack
 icon: work
-status: Soon
-sidebar: soon
+sidebar: link
+url: https://chiefbetsofficer.substack.com/
 order: 5
 ---

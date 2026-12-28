@@ -74,7 +74,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .tree-link { flex: 1; text-decoration: none; }
 .tree-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tree-link[aria-current] { font-weight: 600; }
-.tree-soon small { margin-left: auto; font-size: var(--t-mono); }
+.tree-soon small, .tree-out { margin-left: auto; font-size: var(--t-mono); color: var(--muted); }
 .contact { margin-top: auto; display: flex; flex-wrap: wrap; gap: 14px; }
 .contact a { color: #444; }
 .contact a:hover { color: var(--ink); }

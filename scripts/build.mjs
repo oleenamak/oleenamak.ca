@@ -147,6 +147,10 @@ function sidebar(current) {
   const items = sections.filter((section) => section.sidebar !== 'hidden').map((section) => {
     const title = escapeHtml(section.data.title);
     const here = current.section === section.slug;
+    // "url:" in _category.md points the item somewhere else, such as the Substack, and makes no page.
+    if (section.data.url) {
+      return `<a class="tree-item" href="${escapeHtml(section.data.url)}" target="_blank" rel="noopener"><span class="chev-space"></span>${bot(section.data.icon)}<span>${title}</span><small class="tree-out" aria-label="(opens in a new tab)">↗</small></a>`;
+    }
     if (section.sidebar === 'soon') {
       return `<div class="tree-item tree-soon"><span class="chev-space"></span>${bot(section.data.icon)}<span>${title}</span><small>Soon</small></div>`;
     }
@@ -228,7 +232,7 @@ const workRows = work ? `
 // Old links used #section/entry on the homepage; send them to the page that replaced them.
 const oldLinks = {};
 for (const section of sections) {
-  if (section.sidebar === 'soon') continue;
+  if (section.sidebar === 'soon' || section.data.url) continue;
   oldLinks[section.slug] = section.slug === 'work' ? '/#work' : sectionUrl(section);
   for (const entry of section.entries) oldLinks[`${section.slug}/${entry.slug}`] = entryUrl(section, entry);
 }
@@ -249,7 +253,7 @@ await writeFile(path.join(output, 'index.html'), page({
 
 // A page per section that has entries, listing them.
 for (const section of sections) {
-  if (section.sidebar === 'soon' || !section.entries.length) continue;
+  if (section.sidebar === 'soon' || section.data.url || !section.entries.length) continue;
   // "layout: grid" in _category.md shows the entries as project cards with a picture each.
   if (section.data.layout === 'grid') {
     const cards = section.entries.map((entry, i) => {
@@ -407,7 +411,7 @@ function projectBody(section, entry, index) {
 
 // A page per entry: a wide reading column, with the entry's headings listed beside it.
 for (const section of sections) {
-  if (section.sidebar === 'soon') continue;
+  if (section.sidebar === 'soon' || section.data.url) continue;
   for (const [index, entry] of section.entries.entries()) {
     if (section.data.layout === 'grid' && entry.body !== 'Under construction.') {
       await writePage(entryUrl(section, entry), page({

@@ -48,3 +48,7 @@ Entries in a `layout: grid` section get a project page instead of an article pag
 - `## Key design decisions` becomes one card per `**Title** - text` paragraph.
 - `## Results & validation` starts with stat cards from `highlights:` (label, value, compare, and `behind: true` to mark one in red), then the text and table as written.
 - Any other `## ` section is shown as ordinary text.
+
+## Outside links in the sidebar
+
+Add `url: https://…` to a section's `_category.md` and its sidebar item opens that address in a new tab, with a small ↗. No page is made for it. Newsletter uses this for the Substack.
