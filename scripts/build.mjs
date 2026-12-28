@@ -252,7 +252,7 @@ for (const section of sections) {
     const type = categoryLabel(entry);
     return `
       <li><a class="item" href="${entryUrl(section, entry)}">
-        <span class="item-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span class="item-type">${escapeHtml(type)}</span>` : ''}</span>
+        <span class="item-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span class="tag">${escapeHtml(type)}</span>` : ''}</span>
         <span class="item-body"><span class="item-title">${escapeHtml(entry.data.title)}</span><span class="item-dek">${escapeHtml(dek(entry))}</span></span>
       </a></li>`;
   }).join('');
@@ -295,7 +295,7 @@ for (const section of sections) {
       body: `  <p class="crumbs"><a href="${backHref}">${escapeHtml(section.data.title)}</a>${type ? ` / ${escapeHtml(type)}` : ''} / ${escapeHtml(entry.data.title)}</p>
   <div class="entry-wrap">
     <article class="entry">
-      <p class="entry-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span>· ${escapeHtml(type)}</span>` : ''}</p>
+      <p class="entry-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span class="tag">${escapeHtml(type)}</span>` : ''}</p>
       <h1>${escapeHtml(entry.data.title)}</h1>
       <div class="entry-content">${html}</div>
     </article>${toc}
