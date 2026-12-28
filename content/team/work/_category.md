@@ -5,4 +5,5 @@ description: A record of my personal and professional experience.
 icon: work
 status: In-progress
 order: 1
+sidebar: hidden
 ---

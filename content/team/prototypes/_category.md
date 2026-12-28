@@ -5,4 +5,5 @@ description: Experimentation and testing
 icon: side-bets
 status: Ongoing
 order: 2
+sidebar: folder
 ---

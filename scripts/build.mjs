@@ -6,7 +6,11 @@ import { marked } from 'marked';
 
 const root = process.cwd();
 const output = path.join(root, '_site');
-const allowedIcons = new Set(['work', 'side-bets', 'training', 'writing']);
+const allowedIcons = new Set(['work', 'side-bets', 'training', 'writing', 'founder']);
+// How a section shows in the sidebar: "folder" opens to list its entries, "link" goes to the
+// section's own page, "soon" is shown greyed out with no page yet, "hidden" stays out of it.
+const sidebarModes = new Set(['folder', 'link', 'soon', 'hidden']);
+const site = 'https://oleenamak.ca';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -30,8 +34,14 @@ function sortedByOrder(items) {
   return items.sort((a, b) => Number(a.data.order ?? 0) - Number(b.data.order ?? 0));
 }
 
-function entrySlug(file) {
-  return path.basename(file, '.md');
+function slugify(text) {
+  return String(text).toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'section';
+}
+
+function plainText(html) {
+  return html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 }
 
 // A "### Heading" in an entry starts a collapsible section that runs until the next
@@ -42,7 +52,7 @@ function collapsibleSections(html) {
   for (let i = 1; i < parts.length; i += 2) {
     const title = parts[i].replace(/^<h3>|<\/h3>$/g, '');
     const rest = parts[i + 1] ?? '';
-    const cut = rest.search(/<hr\s*\/?>/);
+    const cut = rest.search(/<hr\s*\/?>|<h2[\s>]/);
     const body = cut === -1 ? rest : rest.slice(0, cut);
     const after = cut === -1 ? '' : rest.slice(cut);
     out += `<details class="toggle"><summary>${title}</summary><div class="toggle-body">${body.trim()}</div></details>${after}`;
@@ -50,192 +60,260 @@ function collapsibleSections(html) {
   return out;
 }
 
-// "topic: Tech, Culture" (or a YAML list) gives an entry one tag per topic.
-function topics(entry) {
-  const value = entry.data.topic ?? [];
-  return (Array.isArray(value) ? value : String(value).split(',')).map((t) => String(t).trim()).filter(Boolean);
+// Pages live in folders now, so files written as "assets/x.jpg" are served from the site root.
+function rootPaths(html) {
+  return html.replace(/(src|href)="(?!https?:|\/|#|mailto:|data:)([^"]+)"/g, '$1="/$2"');
 }
 
 // Clickable images: wrap markdown images so they open full size in the lightbox.
-function lightboxImages(html, base) {
-  return html.replace(/<img([^>]*)src="([^"]*)"([^>]*)>/g, (m, pre, src, post) => {
-    const full = new URL(src, base).href;
-    return `<a href="${full}" data-full="${full}" target="_blank" rel="noopener"><img${pre}src="${src}"${post}></a>`;
+function lightboxImages(html) {
+  return html.replace(/(<a [^>]*>)?<img([^>]*)src="([^"]*)"([^>]*)>(<\/a>)?/g, (m, open, pre, src, post, close) => {
+    if (open) return m;
+    return `<a href="${src}" data-full="${src}" target="_blank" rel="noopener"><img${pre}src="${src}"${post}></a>`;
   });
 }
 
-function renderEntry(category, entry) {
-  const slug = entrySlug(entry.file);
-  const body = entry.body === 'Under construction.'
-    ? '<p class="soon">Under construction.</p>'
-    : collapsibleSections(marked.parse(entry.body));
-  const preview = entry.data.snippet
-    ? `<p>${escapeHtml(entry.data.snippet)}</p><p><a href="/writing/make-more-decisions/">Read the full article &rarr;</a></p>`
-    : body;
-  // Long-form entries show the full article on a phone, so images and sections are visible there.
-  const fullBody = entry.data.fullOnMobile
-    ? `<div class="entry-full">${body}</div>`
-    : '';
-  return `
-        <article id="${category.slug}/${slug}">
-          <a class="back" href="#${category.slug}">${escapeHtml(category.data.title)}</a>
-          <h3 tabindex="-1">${escapeHtml(entry.data.title)}</h3>
-          <p class="meta">${escapeHtml(entry.data.meta)}${topics(entry).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
-          <div class="entry-content">${preview}${fullBody}</div>
-        </article>`;
+// "## Heading" gets an id so the contents list beside the entry can link to it.
+function headingIds(html) {
+  const used = new Set();
+  const headings = [];
+  const out = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, inner) => {
+    let id = slugify(inner);
+    while (used.has(id)) id += '-2';
+    used.add(id);
+    headings.push({ id, text: plainText(inner) });
+    return `<h2 id="${id}">${inner}</h2>`;
+  });
+  return { html: out, headings };
 }
 
-function renderCategoryNavigation(category) {
-  return `
-      <a href="#${category.slug}" data-folder="${category.slug}"><span class="who"><svg class="bot" aria-hidden="true"><use href="#bot-${category.data.icon}"/></svg><span class="who-text"><span>${escapeHtml(category.data.title)}</span><small>${escapeHtml(category.data.agent)}</small></span></span><span class="count">${category.entries.length}</span></a>`;
+// "category: Memo" in an entry's top block labels it on the Writing page and the entry itself.
+function categoryLabel(entry) {
+  return entry.data.category ? String(entry.data.category).trim() : '';
 }
 
-function renderCategory(category) {
-  const list = category.entries.map((entry) => {
-    const slug = entrySlug(entry.file);
-    return `
-          <li><a href="#${category.slug}/${slug}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}${topics(entry).length ? ` · ${escapeHtml(topics(entry).join(', '))}` : ''}</span></a></li>`;
-  }).join('');
-  const articles = category.entries.map((entry) => renderEntry(category, entry)).join('');
-  return `
-    <section class="folder" id="${category.slug}" data-folder="${category.slug}">
-      <header class="agent">
-        <svg class="bot" aria-hidden="true"><use href="#bot-${category.data.icon}"/></svg>
-        <div class="agent-id"><p class="agent-name">${escapeHtml(category.data.agent)}</p><p class="agent-job">${escapeHtml(category.data.description)}</p></div>
-        <p class="agent-status"><i></i>${escapeHtml(category.data.status)}</p>
-      </header>
-      <div class="list">
-        <a class="back" href="#">My team</a>
-        <h2 class="folder-title" tabindex="-1">${escapeHtml(category.data.title)}</h2>
-        <ul>${list}
-        </ul>
-      </div>
-      <div class="entries">${articles}
-      </div>
-    </section>`;
+// The line under each title on a section page: "dek:" if the entry sets one, else its opening words.
+function dek(entry) {
+  if (entry.data.dek) return String(entry.data.dek);
+  const first = (entry.html.match(/<(p|blockquote)>([\s\S]*?)<\/\1>/) || [])[2] || '';
+  const text = plainText(first);
+  return text.length > 200 ? `${text.slice(0, 197).replace(/\s+\S*$/, '')}…` : text;
 }
 
+function entryUrl(section, entry) { return `/${section.slug}/${entry.slug}/`; }
+function sectionUrl(section) { return `/${section.slug}/`; }
+
+// ---- Load content ----
 const home = await readMarkdown(path.join(root, 'content/home.md'));
 const profile = await readMarkdown(path.join(root, 'content/profile.md'));
+const icons = await readFile(path.join(root, 'src/icons.svg'), 'utf8');
 const teamDirectory = path.join(root, 'content/team');
-const categoryFolders = await readdir(teamDirectory, { withFileTypes: true });
-const categories = [];
+const sections = [];
 
-for (const folder of categoryFolders.filter((entry) => entry.isDirectory())) {
+for (const folder of (await readdir(teamDirectory, { withFileTypes: true })).filter((entry) => entry.isDirectory())) {
   const slug = folder.name;
-  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`Invalid category folder name: ${slug}`);
+  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`Invalid section folder name: ${slug}`);
   const directory = path.join(teamDirectory, slug);
   const dataFile = path.join(directory, '_category.md');
-  const category = await readMarkdown(dataFile);
-  if (!allowedIcons.has(category.data.icon)) throw new Error(`Unknown icon in ${dataFile}`);
+  const section = await readMarkdown(dataFile);
+  if (!allowedIcons.has(section.data.icon)) throw new Error(`Unknown icon in ${dataFile}`);
+  const sidebar = section.data.sidebar ?? 'link';
+  if (!sidebarModes.has(sidebar)) throw new Error(`Unknown sidebar value in ${dataFile}`);
   const entries = sortedByOrder(await Promise.all((await markdownFiles(directory))
     .filter((file) => path.basename(file) !== '_category.md')
-    .map(async (file) => ({ file, ...await readMarkdown(file) }))))
+    .map(async (file) => ({ file, slug: path.basename(file, '.md'), ...await readMarkdown(file) }))))
     // "draft: true" in an entry's top block keeps it off the site.
     .filter((entry) => entry.data.draft !== true);
   for (const entry of entries) {
-    if (!/^[a-z0-9-]+$/.test(entrySlug(entry.file))) throw new Error(`Invalid entry filename: ${entry.file}`);
+    if (!/^[a-z0-9-]+$/.test(entry.slug)) throw new Error(`Invalid entry filename: ${entry.file}`);
     if (!entry.data.title || !entry.data.meta) throw new Error(`Entry needs title and meta: ${entry.file}`);
+    entry.html = rootPaths(marked.parse(entry.body));
   }
-  categories.push({ slug, data: category.data, entries });
+  sections.push({ slug, data: section.data, sidebar, entries });
 }
+sortedByOrder(sections);
+const bySlug = Object.fromEntries(sections.map((section) => [section.slug, section]));
 
-sortedByOrder(categories);
-const template = await readFile(path.join(root, 'src/index.template.html'), 'utf8');
 const css = await readFile(path.join(root, 'site.css'));
 const js = await readFile(path.join(root, 'site.js'));
-const replacements = {
-  '{{home.title}}': escapeHtml(home.data.title),
-  '{{home.description}}': escapeHtml(home.data.description),
-  '{{home.welcome}}': escapeHtml(home.data.welcome),
-  '{{home.hint}}': escapeHtml(home.data.hint),
-  '{{profile.name}}': escapeHtml(profile.data.name),
-  '{{profile.role}}': escapeHtml(profile.data.role),
-  '{{profile.lede}}': escapeHtml(profile.data.lede),
-  '{{profile.body}}': marked.parse(profile.body),
-  '{{teamNavigation}}': `    <nav class="folders" aria-label="My team">\n      <p class="team-label">My team</p>${categories.map(renderCategoryNavigation).join('')}\n    </nav>`,
-  '{{teamSections}}': categories.map(renderCategory).join('\n'),
-  '{{cssVersion}}': createHash('sha256').update(css).digest('hex').slice(0, 8),
-  '{{jsVersion}}': createHash('sha256').update(js).digest('hex').slice(0, 8),
-};
+const cssVersion = createHash('sha256').update(css).digest('hex').slice(0, 8);
+const jsVersion = createHash('sha256').update(js).digest('hex').slice(0, 8);
 
-let html = template;
-for (const [placeholder, value] of Object.entries(replacements)) html = html.replaceAll(placeholder, value);
-if (/\{\{[^}]+\}\}/.test(html)) throw new Error('Unfilled template placeholder remains in index.html');
+// ---- Shared pieces ----
+const bot = (icon) => `<svg class="bot" aria-hidden="true"><use href="#bot-${icon}"/></svg>`;
+const chevron = '<svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1l4 4-4 4" fill="none" stroke="#666" stroke-width="1.5"/></svg>';
 
-await rm(output, { recursive: true, force: true });
-await mkdir(output, { recursive: true });
-await writeFile(path.join(output, 'index.html'), html);
+function sidebar(current) {
+  const items = sections.filter((section) => section.sidebar !== 'hidden').map((section) => {
+    const title = escapeHtml(section.data.title);
+    const here = current.section === section.slug;
+    if (section.sidebar === 'soon') {
+      return `<div class="tree-item tree-soon"><span class="chev-space"></span>${bot(section.data.icon)}<span>${title}</span><small>Soon</small></div>`;
+    }
+    if (section.sidebar === 'folder') {
+      const children = section.entries.map((entry) => {
+        const on = here && current.entry === entry.slug ? ' aria-current="page"' : '';
+        return `<a class="tree-child" href="${entryUrl(section, entry)}"${on}>${escapeHtml(entry.data.title)}</a>`;
+      }).join('');
+      return `<details open><summary class="tree-item">${chevron}${bot(section.data.icon)}<span>${title}</span></summary><div class="tree-children">${children}</div></details>`;
+    }
+    const on = here ? ` aria-current="${current.entry ? 'true' : 'page'}"` : '';
+    return `<a class="tree-item" href="${sectionUrl(section)}"${on}><span class="chev-space"></span>${bot(section.data.icon)}<span>${title}</span></a>`;
+  }).join('\n      ');
+  return `
+  <nav class="side" aria-label="Site">
+    <a class="brand" href="/"${current.home ? ' aria-current="page"' : ''}>${bot('founder')}<span class="brand-text"><span class="brand-name">${escapeHtml(profile.data.name)}</span><span class="brand-role">${escapeHtml(profile.data.role)}</span></span></a>
+    <p class="tagline">${escapeHtml(profile.data.lede)}</p>
+    <div class="tree">
+      ${items}
+    </div>
+    <div class="contact">
+      <a href="https://x.com/ohmaak_">X</a>
+      <a href="https://www.linkedin.com/in/oleenamak/">LinkedIn</a>
+      <a href="https://github.com/oleenamak">GitHub</a>
+    </div>
+  </nav>`;
+}
 
-// Long-form entries also get a page of their own, with a way back to the site.
-const article = await readMarkdown(path.join(root, 'content/team/writing/make-more-decisions.md'));
-const articleBody = lightboxImages(marked.parse(article.body), 'https://oleenamak.ca/');
-const articlePage = `<!doctype html>
+function page({ title, description, urlPath, current, body, head = '' }) {
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(article.data.title)} - Oleena Mak</title>
-<meta name="description" content="${escapeHtml(article.data.title)}">
+<title>${escapeHtml(title)}</title>
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${site}${urlPath}">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
 <link rel="icon" type="image/png" href="/favicon.png">
-<link rel="stylesheet" href="/site.css?v={{cssVersion}}">
-</head>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css?v=${cssVersion}">
+${head}</head>
 <body>
-<div class="shell">
-  <header class="art-head">
-    <a class="art-home" href="/" title="Back to oleenamak.ca">
-      <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.5V21h14V9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-      <span>oleenamak.ca</span>
-    </a>
-    <a class="back" href="/#writing">&larr; Writing</a>
-  </header>
-  <main class="sheet" style="max-width: 760px; margin: 0 auto; padding: 24px 24px 96px">
-    <article id="writing/make-more-decisions">
-      <h1>${escapeHtml(article.data.title)}</h1>
-      <p class="meta">${escapeHtml(article.data.meta)}${topics(article).map((t) => ` <span class="tag">${escapeHtml(t)}</span>`).join('')}</p>
-      <div class="entry-content">${articleBody}</div>
-    </article>
-    <script src="/site.js?v={{jsVersion}}"></script>
-    <script>
-      // Standalone page: wire the lightbox directly so it works regardless of load timing.
-      (function () {
-        var links = document.querySelectorAll('a[data-full]');
-        if (!links.length) return;
-        var overlay = document.createElement('div');
-        overlay.className = 'lightbox';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-label', 'Image full size');
-        overlay.innerHTML = '<button class="lightbox-close" aria-label="Close">&times;</button><img>';
-        document.body.appendChild(overlay);
-        var img = overlay.querySelector('img');
-        var close = overlay.querySelector('.lightbox-close');
-        var opened = null;
-        function shut() { overlay.classList.remove('open'); document.body.style.overflow = ''; if (opened) opened.focus(); opened = null; }
-        links.forEach(function (a) {
-          a.addEventListener('click', function (e) {
-            e.preventDefault();
-            opened = a;
-            img.src = a.dataset.full;
-            overlay.classList.add('open');
-            document.body.style.overflow = 'hidden';
-            close.focus();
-          });
-        });
-        close.addEventListener('click', shut);
-        overlay.addEventListener('click', function (e) { if (e.target === overlay) shut(); });
-        addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('open')) shut(); });
-      })();
-    </script>
-    <script>
-      // The lightbox script runs on load; nothing else to wire up here.
-    </script>
+<a class="skip" href="#content">Skip to content</a>
+${icons}<div class="layout">
+${sidebar(current)}
+  <main class="main" id="content">
+${body}
   </main>
 </div>
+<script src="/site.js?v=${jsVersion}"></script>
 </body>
-</html>`;
-await mkdir(path.join(output, 'writing/make-more-decisions'), { recursive: true });
-const jsVersion = createHash('sha256').update(js).digest('hex').slice(0, 8);
-await writeFile(path.join(output, 'writing/make-more-decisions/index.html'), articlePage.replace('{{cssVersion}}', createHash('sha256').update(css).digest('hex').slice(0, 8)).replace('{{jsVersion}}', jsVersion));
+</html>
+`;
+}
+
+async function writePage(urlPath, html) {
+  const dir = path.join(output, urlPath);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), html);
+}
+
+// ---- Pages ----
+await rm(output, { recursive: true, force: true });
+await mkdir(output, { recursive: true });
+
+// Home: the intro, the work history, and the latest writing.
+const work = bySlug.work;
+const writing = bySlug.writing;
+const workRows = work ? `
+    <section id="work" aria-labelledby="work-label">
+      <h2 class="label" id="work-label">${escapeHtml(work.data.title)}</h2>
+      <ul class="rows">${work.entries.map((entry) => `
+        <li><a class="row stack" href="${entryUrl(work, entry)}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></a></li>`).join('')}
+      </ul>
+    </section>` : '';
+const latest = writing ? writing.entries.slice(0, Number(home.data.latestCount ?? 3)) : [];
+const writingRows = writing ? `
+    <section aria-labelledby="writing-label">
+      <h2 class="label" id="writing-label">Latest writing</h2>
+      <ul class="rows">${latest.map((entry) => `
+        <li><a class="row" href="${entryUrl(writing, entry)}"><span class="row-title">${escapeHtml(entry.data.title)}</span><span class="row-meta">${escapeHtml(entry.data.meta)}</span></a></li>`).join('')}
+      </ul>
+      <a class="more" href="${sectionUrl(writing)}">All ${writing.entries.length} essays &rarr;</a>
+    </section>` : '';
+// Old links used #section/entry on the homepage; send them to the page that replaced them.
+const oldLinks = {};
+for (const section of sections) {
+  if (section.sidebar === 'soon') continue;
+  oldLinks[section.slug] = section.slug === 'work' ? '/#work' : sectionUrl(section);
+  for (const entry of section.entries) oldLinks[`${section.slug}/${entry.slug}`] = entryUrl(section, entry);
+}
+const redirectScript = `<script>(function(){var m=${JSON.stringify(oldLinks)};var h=decodeURIComponent(location.hash.slice(1));if(h&&h!=='work'&&m[h])location.replace(m[h]);})();</script>\n`;
+await writeFile(path.join(output, 'index.html'), page({
+  title: home.data.title,
+  description: home.data.description,
+  urlPath: '/',
+  current: { home: true },
+  head: redirectScript,
+  body: `  <div class="page">
+    <section class="intro-copy" aria-label="About">
+      <h1 class="visually-hidden">${escapeHtml(profile.data.name)}</h1>
+      ${marked.parse(profile.body)}
+    </section>${workRows}${writingRows}
+  </div>`,
+}));
+
+// A page per section that has entries, listing them.
+for (const section of sections) {
+  if (section.sidebar === 'soon' || !section.entries.length) continue;
+  const items = section.entries.map((entry) => {
+    const type = categoryLabel(entry);
+    return `
+      <li><a class="item" href="${entryUrl(section, entry)}">
+        <span class="item-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span class="item-type">${escapeHtml(type)}</span>` : ''}</span>
+        <span class="item-body"><span class="item-title">${escapeHtml(entry.data.title)}</span><span class="item-dek">${escapeHtml(dek(entry))}</span></span>
+      </a></li>`;
+  }).join('');
+  await writePage(sectionUrl(section), page({
+    title: `${section.data.title} - ${profile.data.name}`,
+    description: section.data.description || section.data.title,
+    urlPath: sectionUrl(section),
+    current: { section: section.slug },
+    body: `  <div class="page" style="gap: 40px">
+    <header class="index-head">
+      <h1>${escapeHtml(section.data.title)}</h1>
+      ${section.data.description ? `<p>${escapeHtml(section.data.description)}</p>` : ''}
+    </header>
+    <ul class="index">${items}
+    </ul>
+  </div>`,
+  }));
+}
+
+// A page per entry: a wide reading column, with the entry's headings listed beside it.
+for (const section of sections) {
+  if (section.sidebar === 'soon') continue;
+  for (const entry of section.entries) {
+    const body = entry.body === 'Under construction.'
+      ? '<p class="soon">Under construction.</p>'
+      : collapsibleSections(lightboxImages(entry.html));
+    const { html, headings } = headingIds(body);
+    const type = categoryLabel(entry);
+    const backHref = section.slug === 'work' ? '/#work' : sectionUrl(section);
+    const toc = headings.length >= 2 ? `
+      <aside class="toc" aria-label="Table of contents">
+        <span class="toc-label">TABLE OF CONTENTS</span>
+        ${headings.map((h) => `<a href="#${h.id}">${escapeHtml(h.text)}</a>`).join('\n        ')}
+      </aside>` : '';
+    await writePage(entryUrl(section, entry), page({
+      title: `${entry.data.title} - ${profile.data.name}`,
+      description: entry.data.snippet || dek(entry) || entry.data.title,
+      urlPath: entryUrl(section, entry),
+      current: { section: section.slug, entry: entry.slug },
+      body: `  <p class="crumbs"><a href="${backHref}">${escapeHtml(section.data.title)}</a>${type ? ` / ${escapeHtml(type)}` : ''} / ${escapeHtml(entry.data.title)}</p>
+  <div class="entry-wrap">
+    <article class="entry">
+      <p class="entry-meta"><span>${escapeHtml(entry.data.meta)}</span>${type ? `<span>· ${escapeHtml(type)}</span>` : ''}</p>
+      <h1>${escapeHtml(entry.data.title)}</h1>
+      <div class="entry-content">${html}</div>
+    </article>${toc}
+  </div>`,
+    }));
+  }
+}
+
 for (const file of ['site.css', 'site.js', 'favicon.png', 'apple-touch-icon.png', '404.html', 'CNAME', '.nojekyll']) {
   await copyFile(path.join(root, file), path.join(output, file));
 }
@@ -258,8 +336,8 @@ for (const folder of (await readdir(lockedDirectory, { withFileTypes: true }).ca
   const { data } = await readMarkdown(path.join(source, '_unlock.md'));
   const keys = new Set([slug, ...(data.keys ?? [])].map(unlockKey).filter(Boolean));
   await cp(source, destination, { recursive: true, errorOnExist: true, force: false, filter: (file) => path.basename(file) !== '_unlock.md' });
-  const page = path.join(destination, 'index.html');
-  await writeFile(page, (await readFile(page, 'utf8')).replace('<head>', `<head>\n${marker}`));
+  const lockedPage = path.join(destination, 'index.html');
+  await writeFile(lockedPage, (await readFile(lockedPage, 'utf8')).replace('<head>', `<head>\n${marker}`));
   for (const key of keys) {
     if (key === slug) continue;
     const forward = path.join(output, key, 'index.html');
@@ -270,4 +348,4 @@ for (const folder of (await readdir(lockedDirectory, { withFileTypes: true }).ca
   lockedCount += 1;
 }
 console.log(`Built ${lockedCount} locked prototype${lockedCount === 1 ? '' : 's'}.`);
-console.log(`Built ${path.relative(root, output)} with ${categories.length} sections and ${categories.reduce((sum, category) => sum + category.entries.length, 0)} entries.`);
+console.log(`Built ${path.relative(root, output)} with ${sections.length} sections and ${sections.reduce((sum, section) => sum + section.entries.length, 0)} entries.`);

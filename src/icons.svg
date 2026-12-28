@@ -1,16 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{home.title}}</title>
-<meta name="description" content="{{home.description}}">
-<script>document.documentElement.classList.add('js')</script>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="site.css?v={{cssVersion}}">
-</head>
-<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="ink" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="3" seed="9" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.4" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -8 6.7" result="g"/><feComposite in="d" in2="g" operator="in"/></filter>
 <symbol id="bot-work" viewBox="0 0 120 120"><g filter="url(#ink)"><path d="M46 100 L27 119 L50 118 L58 106 Z M60 101 L79 120 L90 103 Z" fill="#d2392e"/><path d="M50 98 H66 L62 108 H53 Z" fill="#d2392e"/><circle cx="39" cy="112" r="2.6" fill="#f7f1e3"/><circle cx="77" cy="111" r="2.6" fill="#f7f1e3"/><g transform="rotate(-5 60 60)"><path d="M28 42 L8 5 L47 18 Z M76 16 L113 4 L96 42 Z" fill="#8d8a86"/><path d="M23 29 L14 12 L33 19 Z M91 19 L107 11 L100 30 Z" fill="#e3a79a"/><path d="M22 46 L40 29 L82 26 L104 47 L110 78 L86 101 L34 101 L14 73 Z" fill="#8d8a86"/><path d="M15 66 L28 68 L25 73 L15 72 Z M16 75 L27 77 L26 81 L19 81 Z M108 62 L95 65 L97 70 L109 68 Z M108 72 L97 74 L98 78 L108 77 Z" fill="#4a4642"/><path d="M24 86 L48 73 L76 87 L56 103 L33 99 Z" fill="#f7f1e3"/><path d="M16 80 L1 77 M18 87 L3 92 M92 82 L116 79 M90 89 L114 95" stroke="#14110e" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M42 78 H56 L49 85 Z" fill="#e4674f"/><path d="M49 85 V90 M49 90 L43 94 M49 90 L55 94" stroke="#14110e" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M12 74 C6 32 34 6 62 6 C92 6 116 32 110 72 L102 58 C96 42 80 36 60 36 C42 36 28 44 22 60 Z" fill="#d2392e"/><g fill="#f7f1e3"><circle cx="30" cy="30" r="3.2"/><circle cx="50" cy="18" r="3.2"/><circle cx="74" cy="18" r="3.2"/><circle cx="92" cy="33" r="3.2"/><circle cx="63" cy="29" r="3.2"/><circle cx="18" cy="52" r="2.8"/><circle cx="105" cy="52" r="2.8"/></g><path d="M9 51 C20 56 34 54 47 55 L46 70 C40 81 22 81 16 72 C13 65 11 58 9 51 Z M98 45 C85 51 70 52 56 54 L57 69 C63 79 83 77 89 67 C93 60 95 52 98 45 Z" fill="#2a1a10" stroke="#2a2622" stroke-width="3.2" stroke-linejoin="round"/><path d="M47 59 L56 58" stroke="#2a2622" stroke-width="3.2"/><path d="M19.8 75.2 C16.7 67.0 23.9 65.0 22.9 58.9 C26.9 61.9 28.0 62.9 29.0 53.8 C34.1 58.9 35.1 62.9 37.1 57.8 C43.3 65.0 43.3 70.1 40.2 75.2 Z" fill="#e4572e"/><path d="M24.0 73.4 C22.2 68.6 26.4 67.4 25.8 63.8 C28.2 65.6 28.8 66.2 29.4 60.8 C32.4 63.8 33.0 66.2 34.2 63.2 C37.8 67.4 37.8 70.4 36.0 73.4 Z" fill="#f2b632"/><path d="M62.8 72.2 C59.7 64.0 66.9 62.0 65.9 55.9 C69.9 58.9 71.0 59.9 72.0 50.8 C77.1 55.9 78.1 59.9 80.1 54.8 C86.3 62.0 86.3 67.1 83.2 72.2 Z" fill="#e4572e"/><path d="M67.0 70.4 C65.2 65.6 69.4 64.4 68.8 60.8 C71.2 62.6 71.8 63.2 72.4 57.8 C75.4 60.8 76.0 63.2 77.2 60.2 C80.8 64.4 80.8 67.4 79.0 70.4 Z" fill="#f2b632"/></g></g></symbol>
@@ -27,36 +14,3 @@
 <path d="M42 10 L50 10 L50 16 L43 17 Z M72 8 L80 10 L78 16 L71 14 Z M56 24 L64 24 L62 30 L55 30 Z M38 38 L46 38 L46 44 L38 44 Z M90 34 L98 36 L96 42 L90 41 Z" fill="#c2b684"/>
 <path d="M34 12 L40 12 L40 18 L34 18 Z M84 12 L90 14 L88 20 L83 18 Z M68 30 L74 28 L74 34 L68 35 Z M50 42 L56 42 L55 48 L49 47 Z" fill="#25231a"/><rect x="10" y="0" width="100" height="56" fill="#25231a" opacity=".2"/></g><path d="M29 37 C46 28 78 26 96 34" stroke="#25231a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g></g></symbol>
 </defs></svg>
-<div class="shell">
-
-  <aside class="side">
-    <header class="intro">
-      <h1><a href="#"><svg class="bot" aria-hidden="true"><use href="#bot-founder"/></svg><span class="who-text"><span>{{profile.name}}</span><small>{{profile.role}}</small></span></a></h1>
-      <p class="lede">{{profile.lede}}</p>
-      <div class="profile-copy">{{profile.body}}</div>
-    </header>
-
-{{teamNavigation}}
-
-    <footer class="contact">
-      <a href="https://x.com/ohmaak_">X</a>
-      <a href="https://www.linkedin.com/in/oleenamak/">LinkedIn</a>
-      <a href="https://github.com/oleenamak">GitHub</a>
-    </footer>
-  </aside>
-
-  <main class="sheet">
-
-    <section class="home" id="home" aria-label="Welcome">
-      <svg class="bot" aria-hidden="true"><use href="#bot-founder"/></svg>
-      <p class="home-title">{{home.welcome}}</p>
-      <p class="home-hint"><span class="arrow" aria-hidden="true">&larr; </span>{{home.hint}}</p>
-    </section>
-
-{{teamSections}}
-
-  </main>
-</div>
-<script src="site.js?v={{jsVersion}}"></script>
-</body>
-</html>
