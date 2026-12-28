@@ -2,7 +2,7 @@
 title: Improving legibility
 meta: Sept 18, 2026
 category: Memo
-order: 0
+order: 2
 ---
 
 If you've ever been told, more than once, that you're "too hard to read", this is a bug, not a feature. You have a legibility problem.
