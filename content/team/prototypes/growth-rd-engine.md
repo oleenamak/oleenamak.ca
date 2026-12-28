@@ -3,15 +3,15 @@ title: Growth Decision Engine
 meta: AI decision engine, benchmarked against a frozen AI competitor
 order: 1
 ---
-![A tour of the actual workbench, on a synthetic demo project](/assets/writing/growth-decision-engine-tour.gif)
+![A tour of the workbench's UI, walking a synthetic demo project](/assets/writing/growth-decision-engine-tour.gif)
 
 An AI system that reads a company's data, models every growth option as a chain of real numbers, and picks the one that actually wins — then writes a test with its ship/kill rule locked in before any result comes in.
 
 I built it after watching "AI growth" tools do the opposite: read the data, hand back a confident opinion, and stop. No numbers shown, no rule for judging the result, nothing that would change their mind. That isn't a decision. It's a guess with better formatting.
 
-![A locked test, closed, with its learning](/assets/writing/growth-decision-engine-result.jpg)
+![Three closed tests, each with its learning](/assets/writing/growth-decision-engine-result.jpg)
 
-*Real screens from the live workbench — on "Acme Hiring (demo)," a pilot project built with made-up data and made-up results specifically to show the system end to end.*
+*The workbench's real interface, rebuilt as a static mockup and filled with made-up data on a project called "Demo," so the tour doesn't expose any client's real work.*
 
 ## What it does
 
@@ -23,7 +23,7 @@ I built it after watching "AI growth" tools do the opposite: read the data, hand
 
 ## See it on a demo project
 
-The tour above is the real workbench, on a pilot called "Acme Hiring (demo)" — made-up data, made-up results, labeled synthetic everywhere it appears, built specifically to show the system end to end with no real company involved. The overview shows one initiative and its conditions: what has to be true for "20 employers score at least one candidate" to happen, ranked by how critical each one is and how unsure I am of it. One idea — leading outreach with a real work sample — scores a 0.7/10 confidence and a priority of 1.86, good enough to test but not yet proven. A separate idea, "hiring managers trust Acme's scores," already ran: locked at 160 companies, a win bar of 55%, ship if it clears that bar. It closed at 61% — "it works" — with the next action written down before I had to decide it myself: make it the default.
+The tour above is a static rebuild of the real workbench's UI — same layout, same CSS, same components — on a project called "Demo," filled with made-up data and labeled synthetic everywhere it appears, so I could show the system end to end without exposing a real client's numbers. The overview tracks one initiative, "20 employers score at least one candidate," against four ideas: three closed and one still running. Two decided tests — a trust check on the scoring itself, and an intro video — both cleared their bar and shipped. A third, a work-sample-led outreach message, missed its target and got dropped in favor of a shorter follow-up. The fourth, "handoff," is still live: the tour clicks into its design to show the whole plan a locked test carries — the hypothesis, the rates it wins or loses at, who's in it, the decision rule, and a live progress read at 51% of the way through.
 
 ### Code checks the math, not the other way around
 
