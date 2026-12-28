@@ -1,6 +1,7 @@
 ---
 title: On Algorithms, Groupthink and Media
 meta: Oct 14, 2020
+category: Memo
 topic: Tech, Culture
 order: 7
 ---

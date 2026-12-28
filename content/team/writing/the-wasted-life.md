@@ -1,6 +1,7 @@
 ---
 title: The Wasted Life, Being the Best Failure and Your Future Kids
 meta: Jan 04, 2026
+category: Memo
 topic: Faith
 order: 2
 ---

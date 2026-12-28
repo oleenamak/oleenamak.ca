@@ -1,6 +1,7 @@
 ---
 title: The Tools That Serve Us, Shape Us
 meta: Jul 13, 2026
+category: Memo
 topic: Tech, Culture, Faith
 order: 1
 ---

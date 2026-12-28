@@ -1,6 +1,7 @@
 ---
 title: On Building Something Great and the Absurdity of Life
 meta: June 24, 2025
+category: Memo
 topic: Faith
 order: 3
 ---

@@ -1,6 +1,7 @@
 ---
 title: How to think about Web3 incentives
 meta: Aug 29, 2023
+category: Article
 topic: Tech
 order: 6
 ---

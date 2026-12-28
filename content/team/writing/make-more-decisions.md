@@ -1,6 +1,7 @@
 ---
 title: Make More Decisions, And Better Decisions
 meta: Dec 17, 2026
+category: Article
 topic: AI
 order: 1
 fullOnMobile: true

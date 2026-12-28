@@ -1,6 +1,7 @@
 ---
 title: On Fragmented Communication and Modern Day Towers of Babel
 meta: Jul 30, 2024
+category: Memo
 topic: Tech, Faith
 order: 5
 ---

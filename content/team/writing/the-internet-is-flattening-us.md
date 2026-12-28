@@ -1,6 +1,7 @@
 ---
 title: The internet is flattening us
 meta: Oct 04, 2024
+category: Thesis
 topic: Tech, Culture
 order: 4
 ---
