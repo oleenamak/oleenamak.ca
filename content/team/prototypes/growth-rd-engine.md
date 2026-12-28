@@ -1,5 +1,5 @@
 ---
-title: Growth Decision Engine
+title: Growth R&D Engine
 meta: AI decision engine, benchmarked against a frozen AI competitor
 order: 1
 ---
