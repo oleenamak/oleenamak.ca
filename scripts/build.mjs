@@ -304,10 +304,121 @@ for (const section of sections) {
   }));
 }
 
+// A project page (sections with "layout: grid"): a spec sheet up top, then the write-up in
+// blocks. It reads the entry's "## " sections by name:
+//   The problem / What I built  -> two cards side by side ("#### How it works" and
+//                                  "#### Under the hood" inside What I built get their own blocks)
+//   Key design decisions        -> one card per "**Title** - text" paragraph
+//   Results & validation        -> stat cards from "highlights:" in the top block, then the text
+// Any other "## " section is shown as ordinary text, in the order written.
+function md(text) { return lightboxImages(rootPaths(marked.parse(text.trim()))); }
+
+function splitBy(body, marker) {
+  const parts = body.split(new RegExp(`^${marker} `, 'm'));
+  const intro = parts.shift();
+  return { intro, parts: parts.map((part) => {
+    const newline = part.indexOf('\n');
+    return { title: (newline === -1 ? part : part.slice(0, newline)).trim(), text: newline === -1 ? '' : part.slice(newline + 1) };
+  }) };
+}
+
+const named = (title, name) => title.toLowerCase().replace(/&amp;/g, '&').startsWith(name);
+
+function boldItems(text) {
+  // "**Title** - rest" paragraphs or list items -> [{ title, rest }]
+  return [...text.matchAll(/^(?:[-*]\s+)?\*\*(.+?)\*\*\.?\s*[-–—:]?\s*(.+)$/gm)].map((m) => ({ title: m[1].trim(), rest: m[2].trim() }));
+}
+
+function projectBody(section, entry, index) {
+  const { intro, parts } = splitBy(entry.body, '##');
+  const find = (name) => parts.find((part) => named(part.title, name));
+  const problem = find('the problem');
+  const built = find('what i built');
+  const decisions = find('key design decisions');
+  const results = find('results');
+  const builtParts = built ? splitBy(built.text, '####') : { intro: '', parts: [] };
+  const howItWorks = builtParts.parts.find((part) => named(part.title, 'how it works'));
+  const hood = builtParts.parts.find((part) => named(part.title, 'under the hood'));
+  const blocks = [];
+  const block = (title, inner, extra = '') => `
+      <section class="proj-block${extra}">
+        <h2>${escapeHtml(title)}</h2>
+        ${inner}
+      </section>`;
+
+  const specs = Object.entries(entry.data.specs ?? {});
+  if (specs.length) blocks.push(`
+      <dl class="specs" aria-label="At a glance">${specs.map(([label, value]) => `
+        <div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+      </dl>`);
+
+  if (problem || built) blocks.push(`
+      <div class="proj-pair">
+        ${problem ? `<section class="proj-card"><h2>${escapeHtml(problem.title)}</h2>${md(problem.text)}</section>` : ''}
+        ${built ? `<section class="proj-card proj-card-warm"><h2>${escapeHtml(built.title)}</h2>${md(builtParts.intro)}</section>` : ''}
+      </div>`);
+
+  if (howItWorks) blocks.push(block(howItWorks.title, `<div class="proj-text proj-figure">${md(howItWorks.text)}</div>`));
+
+  if (decisions) {
+    const items = boldItems(decisions.text);
+    blocks.push(block(decisions.title, items.length
+      ? `<div class="decisions">${items.map((item) => `
+          <div class="decision"><h3>${marked.parseInline(item.title)}</h3><p>${marked.parseInline(item.rest)}</p></div>`).join('')}
+        </div>`
+      : `<div class="proj-text">${md(decisions.text)}</div>`));
+  }
+
+  if (hood) {
+    const items = boldItems(hood.text);
+    blocks.push(block(hood.title, items.length
+      ? `<dl class="hood">${items.map((item) => `
+          <dt>${marked.parseInline(item.title)}</dt><dd>${marked.parseInline(item.rest)}</dd>`).join('')}
+        </dl>`
+      : `<div class="proj-text">${md(hood.text)}</div>`));
+  }
+
+  for (const part of builtParts.parts.filter((p) => p !== howItWorks && p !== hood)) {
+    blocks.push(block(part.title, `<div class="proj-text">${md(part.text)}</div>`));
+  }
+
+  for (const part of parts.filter((p) => ![problem, built, decisions, results].includes(p))) {
+    blocks.push(block(part.title, `<div class="proj-text">${md(part.text)}</div>`));
+  }
+
+  if (results) {
+    const stats = (entry.data.highlights ?? []).map((stat) => `
+          <div class="stat"><span class="stat-label">${escapeHtml(stat.label)}</span><span class="stat-value">${escapeHtml(stat.value)}</span>${stat.compare ? `<span class="stat-compare${stat.behind ? ' behind' : ''}">${escapeHtml(stat.compare)}</span>` : ''}</div>`).join('');
+    blocks.push(block(results.title, `${stats ? `<div class="stats">${stats}
+        </div>` : ''}<div class="proj-text">${md(results.text)}</div>`));
+  }
+
+  const number = String(index + 1).padStart(2, '0');
+  return `  <p class="crumbs"><a href="${sectionUrl(section)}">${escapeHtml(section.data.title)}</a> / ${escapeHtml(entry.data.title)}</p>
+  <article class="project">
+    <header class="proj-head">
+      <span class="proj-kicker">${escapeHtml(section.data.title)} · ${number}${entry.data.kind ? ` · ${escapeHtml(entry.data.kind)}` : ''}</span>
+      <h1>${escapeHtml(entry.data.title)}</h1>
+      ${entry.data.meta ? `<p class="proj-dek">${escapeHtml(entry.data.meta)}</p>` : ''}
+    </header>
+    ${intro.trim() ? `<div class="proj-hero">${md(intro)}</div>` : ''}${blocks.join('')}
+  </article>`;
+}
+
 // A page per entry: a wide reading column, with the entry's headings listed beside it.
 for (const section of sections) {
   if (section.sidebar === 'soon') continue;
-  for (const entry of section.entries) {
+  for (const [index, entry] of section.entries.entries()) {
+    if (section.data.layout === 'grid' && entry.body !== 'Under construction.') {
+      await writePage(entryUrl(section, entry), page({
+        title: `${entry.data.title} - ${profile.data.name}`,
+        description: entry.data.snippet || entry.data.meta || entry.data.title,
+        urlPath: entryUrl(section, entry),
+        current: { section: section.slug, entry: entry.slug },
+        body: projectBody(section, entry, index),
+      }));
+      continue;
+    }
     const body = entry.body === 'Under construction.'
       ? '<p class="soon">Under construction.</p>'
       : collapsibleSections(lightboxImages(entry.html));

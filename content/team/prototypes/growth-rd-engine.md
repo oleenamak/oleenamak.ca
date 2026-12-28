@@ -2,6 +2,27 @@
 title: Growth R&D Engine
 meta: AI decision engine, benchmarked against a frozen AI competitor
 order: 1
+specs:
+  Who it's for: Growth teams deciding what to test next
+  Built with: Claude, Python, SQLite, MCP
+  Status: Workbench running; research engine benchmarked, not yet integrated
+  Goal: Evaluate more initiatives without sacrificing decision quality
+  Validated against: A frozen AI competitor on 9 synthetic companies
+  Headline result: About 75% fewer mistakes for a human to catch
+highlights:
+  - label: Error rate
+    value: "0.1"
+    compare: vs 0.4 competitor
+  - label: Accuracy
+    value: 100%
+    compare: vs 100% competitor
+  - label: Cost / decision
+    value: $0.21
+    compare: vs $0.22 competitor
+  - label: Executability
+    value: "1.1"
+    compare: vs 1.8 competitor
+    behind: true
 ---
 ![A tour of the workbench's UI, walking a synthetic demo project](/assets/writing/growth-decision-engine-tour.gif)
 
@@ -17,11 +38,9 @@ A system that models every growth bet as a chain of real numbers, simulates whic
 
 #### How it works
 
-1. **Research** — Collect sources and evidence, then identify opportunities and draft claims.
-2. **Frame** — Define an initiative’s target and deadline. Map the conditions needed to reach it and connect each claim to a condition.
-3. **Design** — Grade the claim against an 11-criterion rubric. Check reach, baseline measurement, sample size, timing and guardrails before offering a plan.
-4. **Approve and run** — The owner confirms the plan and locks the decision rule before results arrive. Code calculates the outcome at the planned review points.
-5. **Learn** — The owner closes the test and approves the learning. The workbench retains the evidence, revisions and decision history.
+Claude does the reading and drafting, Python does the math and applies the rules, and the owner holds every consequential decision. Everything lands in one data layer.
+
+![How the Growth R&D Engine fits together: inputs, AI reasoning, the decision engine and human approval, over one data layer](assets/writing/growth-rd-engine-system.svg)
 
 #### Under the hood
 

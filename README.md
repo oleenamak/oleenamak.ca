@@ -37,3 +37,14 @@ To take an entry off the site without deleting it, add `draft: true` to its top 
 ## Project cards (R&D Labs)
 
 `layout: grid` in a section's `_category.md` shows its entries as cards, like `/prototypes/`. Each card uses the entry's first image as its picture (or set `image: /assets/file.jpg` in the entry's top block), its `meta` as the one-line description, and an optional `kind: Tool` (or `Product`, anything) shown after the card's number, as in "01 — Tool".
+
+## Project pages (R&D Labs)
+
+Entries in a `layout: grid` section get a project page instead of an article page. It is built from the entry's own headings:
+
+- Anything before the first `## ` (usually a screenshot or GIF) is the big picture at the top.
+- `specs:` in the top block becomes the "at a glance" grid (label: value, in order).
+- `## The problem` and `## What I built` sit side by side as two cards. Inside What I built, `#### How it works` gets its own block (put a diagram image there) and `#### Under the hood` becomes a labelled table from `- **Label** - text` lines.
+- `## Key design decisions` becomes one card per `**Title** - text` paragraph.
+- `## Results & validation` starts with stat cards from `highlights:` (label, value, compare, and `behind: true` to mark one in red), then the text and table as written.
+- Any other `## ` section is shown as ordinary text.

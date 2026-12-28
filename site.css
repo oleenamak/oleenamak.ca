@@ -114,6 +114,57 @@ a.row:hover .row-title { text-decoration: underline; text-underline-offset: 4px;
 .card-line { font-size: var(--t-small); line-height: 1.5; color: #555; }
 @media (prefers-reduced-motion: reduce) { .card-picture { transition: none; } }
 
+/* ---- A project page (R&D Labs) ---- */
+.project { max-width: 940px; display: flex; flex-direction: column; gap: 56px; }
+.proj-head { display: flex; flex-direction: column; gap: 12px; }
+.proj-kicker, .specs dt, .proj-card h2, .hood dt, .stat-label, .stat-compare { font: var(--t-mono)/1.5 var(--sans); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.proj-dek { max-width: 640px; font-size: var(--t-lead); line-height: 1.6; color: #444; }
+.proj-hero img, .proj-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
+.proj-hero > * + * { margin-top: 12px; }
+.specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.specs > div { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule); }
+.specs dd { margin: 0; font-size: 14px; line-height: 1.5; }
+.proj-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.proj-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--rule); border-radius: 10px; font-size: var(--t-body); line-height: 1.65; }
+.proj-card h2 { font-weight: 400; }
+.proj-card-warm { border-color: transparent; background: #f7f5f0; }
+.proj-card > * + * { margin-top: 0; }
+.proj-block { display: flex; flex-direction: column; gap: 16px; }
+.proj-block > h2 { font-size: var(--t-h2); font-weight: 400; line-height: 1.25; }
+.proj-text { max-width: 720px; font-size: 14px; line-height: 1.65; color: #262626; }
+.proj-text > * + * { margin-top: 14px; }
+.proj-text ul, .proj-text ol { padding-left: 20px; }
+.proj-text ul { list-style: disc; }
+.proj-text li + li { margin-top: 6px; }
+.proj-figure { max-width: none; }
+.proj-figure img { padding: 24px; box-sizing: border-box; background: #fff; }
+.decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.decision { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--rule); border-radius: 10px; }
+.decision h3 { font-size: var(--t-body); font-weight: 400; line-height: 1.35; }
+.decision p { font-size: var(--t-small); line-height: 1.6; color: #444; }
+.hood { display: grid; grid-template-columns: 180px minmax(0, 1fr); border-top: 1px solid var(--rule); }
+.hood dt, .hood dd { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.hood dt { padding-right: 16px; }
+.hood dd { margin: 0; font-size: 14px; line-height: 1.6; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 1px solid var(--rule); border-radius: 10px; }
+.stat-value { font-size: 28px; line-height: 1.2; }
+.stat-compare { text-transform: none; letter-spacing: 0; }
+.stat-compare.behind { color: #a33; }
+.proj-text table { width: 100%; border-collapse: collapse; font-size: var(--t-small); }
+.proj-text th { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--ink); text-align: left; font: var(--t-mono)/1.4 var(--sans); color: var(--muted); font-weight: 400; }
+.proj-text td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+@media (max-width: 859px) {
+  .project { gap: 40px; }
+  .specs, .proj-pair, .decisions { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hood { grid-template-columns: 1fr; }
+  .hood dt { padding-bottom: 0; border-bottom: 0; }
+  .proj-figure { overflow-x: auto; }
+  .proj-figure img { min-width: 680px; }
+  .proj-text table { display: block; overflow-x: auto; }
+}
+
 /* ---- An entry: wide reading column with its contents beside it ---- */
 .crumbs { margin-bottom: 40px; font: var(--t-mono)/1.5 var(--sans); color: var(--muted); }
 .crumbs a { color: var(--muted); }
