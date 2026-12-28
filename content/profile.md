@@ -12,4 +12,4 @@ I've spent much of my career alongside founders bringing emerging technologies, 
 
 These experiences have shaped my working thesis and approach to experimentation, centered on building adaptive learning systems optimized for high-velocity, high-quality decision-making. As ideas and execution become increasingly commoditized, competitive advantage shifts toward an organization's ability to identify worthwhile bets, generate actionable insights through rigorous experimentation, and adapt to changing markets to uncover new opportunities and novel approaches to solving problems.
 
-You can explore these ideas further through my [writing](https://oleenamak.ca/writing/), [R&D projects](https://oleenamak.ca/prototypes/) and newsletter.
+You can explore these ideas further through my [writing](https://oleenamak.ca/writing/), [R&D projects](https://oleenamak.ca/prototypes/) and [newsletter](https://chiefbetsofficer.substack.com/).
