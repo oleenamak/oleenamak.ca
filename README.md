@@ -52,3 +52,7 @@ Entries in a `layout: grid` section get a project page instead of an article pag
 ## Outside links in the sidebar
 
 Add `url: https://…` to a section's `_category.md` and its sidebar item opens that address in a new tab, with a small ↗. No page is made for it. Newsletter uses this for the Substack.
+
+## Google Analytics
+
+Put your GA4 measurement ID in the top block of `content/profile.md`, for example `analytics: G-ABC123XYZ`, and every page gets the Google tag. Remove the line to turn it off.

@@ -181,6 +181,16 @@ function sidebar(current) {
   </nav>`;
 }
 
+// Google Analytics 4: set "analytics: G-XXXXXXXXXX" in content/profile.md. Left out, nothing is added.
+function analyticsTag() {
+  const id = String(profile.data.analytics ?? '').trim();
+  if (!id) return '';
+  if (!/^G-[A-Z0-9]+$/.test(id)) throw new Error(`analytics in profile.md should look like G-XXXXXXXXXX, got "${id}"`);
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${id}');</script>
+`;
+}
+
 function page({ title, description, urlPath, current, body, head = '' }) {
   return `<!doctype html>
 <html lang="en">
@@ -195,7 +205,7 @@ function page({ title, description, urlPath, current, body, head = '' }) {
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css?v=${cssVersion}">
-${head}</head>
+${analyticsTag()}${head}</head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 ${icons}<div class="layout">
