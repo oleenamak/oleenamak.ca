@@ -4,7 +4,9 @@ role: Chief Bets Officer
 lede: Growth operator, 0-1 builder, experimenter
 ---
 
-Hi, my name is Oleena. I'm a growth operator for early-stage startups. I help businesses navigate uncertainty by validating demand through experimentation and building repeatable growth engines from 0 to 1. My experience spans across SaaS, crypto, marketplaces and private equity.
+Hi, my name is Oleena. I'm a growth operator for early-stage startups. 
+
+I help businesses navigate uncertainty by validating demand through experimentation and building repeatable growth engines from 0 to 1. My experience spans across SaaS, crypto, marketplaces and private equity.
 
 I've spent much of my career alongside founders bringing emerging technologies, products and business models to market. In these environments, demand is often unproven, categories are still forming, and established playbooks are non-existent. In crypto, I explored new growth playbooks for incentive design, creator acquisition and marketplace growth. In private equity, I tackled the commercialization of an emerging small business acquisition model designed to preserve local ownership. 
 
