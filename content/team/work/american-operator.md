@@ -1,6 +1,6 @@
 ---
 title: American Operator
-meta: Growth Marketing Manager
+meta: "Series B (8VC and Human Capital) small business acquisitions firm preserving local ownership"
 order: 1
 ---
 

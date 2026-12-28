@@ -1,6 +1,6 @@
 ---
 title: Celsius Network
-meta: Lifecycle Marketing Manager
+meta: "Series B crypto financial services platform for lending and borrowing; managed over $26B in AUM for 1M+ users globally"
 order: 4
 ---
 

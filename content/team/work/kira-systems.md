@@ -1,6 +1,6 @@
 ---
 title: Kira Systems
-meta: Demand Generation Manager
+meta: "(Acquired) Series A AI contract review and analysis platform for legal teams"
 order: 5
 ---
 

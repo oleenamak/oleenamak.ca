@@ -1,6 +1,6 @@
 ---
 title: Boost
-meta: Growth Lead
+meta: "Series A (Greylock, Electric Capital, TCG) open-source protocol to earn and distribute crypto incentives"
 order: 2
 ---
 

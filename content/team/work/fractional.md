@@ -1,6 +1,6 @@
 ---
 title: Fractional Growth Partner
-meta: Fintech and Web3 startups
+meta: "Independent growth consultancy for web3 founders and projects to drive commercialization"
 order: 3
 ---
 
