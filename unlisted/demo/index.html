@@ -1,0 +1,603 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth R&D Demo | Oleena Mak</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f6f8fa;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--link:#0969da;--good:#1a7f37;--bad:#cf222e;--warn:#9a6700;--done:#8250df;--g0:#ebedf0;--g1:#9be9a8;--g2:#40c463;--g3:#30a14e;--g4:#216e39;--cell-line:#1b1f2414;--bar:#8c959f;--pick:#1f2328;--sel:#ddf4ff;--warnbg:#fff8c5;--warnline:#d4a72c66}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1117;--panel:#151b23;--fg:#f0f6fc;--muted:#9198a1;--line:#3d444d;--link:#4493f8;--good:#3fb950;--bad:#f85149;--warn:#d29922;--done:#ab7df8;--g0:#1c232c;--g1:#0e5429;--g2:#0a7a3a;--g3:#26a641;--g4:#39d353;--cell-line:#ffffff0d;--bar:#6e7681;--pick:#f0f6fc;--sel:#121d2f;--warnbg:#272115;--warnline:#bb800926}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+td.n,th.n{font-variant-numeric:tabular-nums}
+.mono{font:12px/1.45 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+.wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:14px 0 0}
+.top b{font-size:16px}.top .sp{flex:1}
+.tag{border:1px solid var(--line);border-radius:2em;padding:0 9px;font-size:12px;line-height:20px;color:var(--muted);background:var(--bg);white-space:nowrap}
+.rbox{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.rbox p{margin:4px 0}
+.tag.ok{border-color:var(--good);color:var(--good)}.tag.draft,.tag.sim{border-color:var(--warn);color:var(--warn);font-weight:600}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto}
+nav button{padding:8px 14px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;white-space:nowrap}
+nav button:hover{color:var(--fg)}nav [aria-selected=true]{color:var(--fg);border-bottom-color:#fd8c73;font-weight:600}
+nav .ct{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:2em;background:var(--g0);font-size:12px;line-height:18px;text-align:center;color:var(--fg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:3px}
+main{padding:20px 0 32px}
+section[role=tabpanel]{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}section[hidden]{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{padding:16px 20px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.kpi strong{display:block;font-size:28px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+.kpi .ktitle{font-size:13px;color:var(--muted)}
+.kpi .kdesc{font-size:12.5px;color:var(--muted)}
+.kpi .kden{font-size:16px;font-weight:500;color:var(--muted);margin-left:3px}
+.box{border:1px solid var(--line);border-radius:6px;min-width:0;background:var(--bg)}
+.box>h3,details.fold>summary>h3{margin:0;padding:10px 16px;font-size:14px;font-weight:600;background:var(--panel);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.box>h3 small,details.fold>summary>h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.box>.in{padding:14px 16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:7px 6px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;border-top:0;white-space:nowrap;background:var(--panel)}
+th.n,td.n{text-align:right}
+.key{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--fg)}
+.st{font-size:12px;white-space:nowrap}.st.ready{color:var(--good)}.st.access{color:var(--muted)}.st.waiting{color:var(--warn)}.st.settled{color:var(--done)}.st.bad{color:var(--bad)}
+.muted{color:var(--muted)}.small{font-size:12px}
+.big{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.yes{border-left:3px solid var(--good);padding-left:10px}.no{border-left:3px solid var(--bad);padding-left:10px}
+.lbl{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border-radius:2em;border:1px solid var(--line);color:var(--muted);margin-right:4px;white-space:nowrap}
+.lbl.for{border-color:var(--good);color:var(--good)}.lbl.against{border-color:var(--bad);color:var(--bad)}
+.go{color:var(--link)}.go:hover{text-decoration:underline}
+.bars{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:6px 10px;align-items:center;font-size:13px}
+.bars .t{height:10px;border-radius:0 3px 3px 0;background:var(--g3);min-width:2px}.bars>span:last-child,.bars>span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.stack{display:flex;height:12px;border-radius:3px;overflow:hidden;margin:2px 0 8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+input,select{font:inherit;font-size:13px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+input[type=search]{flex:1;min-width:200px}
+.evtable thead th{position:sticky;top:0;z-index:1}
+.empty{color:var(--muted);padding:16px;text-align:center}
+footer{color:var(--muted);font-size:12px;padding:0 0 40px}
+@media(max-width:1100px){.three{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.wrap{padding:0 14px}.kpis{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13px;font-weight:500;background:var(--panel);color:var(--fg);white-space:nowrap}
+.btn:hover{border-color:var(--muted)}.btn.primary{background:var(--good);border-color:var(--good);color:#fff}
+.sp{flex:1}
+.q{font-size:16px;font-weight:600;line-height:1.35;margin:0 0 4px}
+.verdict{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:10px 14px;margin-top:16px}
+.verdict.ok{border-left-color:var(--good)}.verdict.no{border-left-color:var(--bad)}.verdict b{font-size:15px}.verdict p{margin:4px 0 0}
+.steps{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;counter-reset:s}
+dialog{border:1px solid var(--line);border-radius:8px;padding:0;max-width:460px;background:var(--bg);color:var(--fg);box-shadow:0 10px 40px #0004}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13px;max-width:min(600px,92vw);z-index:9;box-shadow:0 6px 24px #0003}
+#toast[hidden]{display:none}
+.ov{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.ov-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 18px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.pill{border-radius:2em;padding:0 10px;font-size:12px;line-height:20px;font-weight:600;border:1px solid}
+.pill.draft{color:var(--warn);border-color:var(--warn)}.pill.ready{color:var(--good);border-color:var(--good)}.pill.locked{background:var(--good);border-color:var(--good);color:#fff}
+.k{font-size:12px;color:var(--muted);margin:0 0 3px}
+.ov-hyp{padding:16px 18px 14px;max-width:980px}
+.claim2{font-size:19px;line-height:1.38;font-weight:600;margin:0}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.fact{padding:12px 18px;border-left:1px solid var(--line);min-width:0}.fact:first-child{border-left:0}
+.fact .v{margin:0;font-size:13px;color:var(--muted)}.fact .big2{margin:0 0 2px;font-size:20px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+.fact:first-child .v{color:var(--fg);font-size:14px}
+.outcomes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.outcomes>div{margin:10px 18px}.outcomes .v{margin:0}
+.steps2{list-style:none;margin:0;padding:0;counter-reset:st}
+.help,.hh{color:var(--muted);font-size:13px;margin:0 0 10px}.hh{font-size:12px;margin:2px 0 4px}
+.prog{height:6px;border-radius:3px;background:var(--g0);overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:var(--good)}
+.tip{font-size:12px;color:var(--muted);background:var(--panel);border-radius:6px;padding:7px 10px;margin:5px 0 0!important;line-height:1.45}
+details.fold>summary{list-style:none;cursor:pointer}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary h3::before{content:"▸ ";color:var(--muted)}details.fold[open]>summary h3::before{content:"▾ "}
+.sp{flex:1}.pf-sort{font-weight:400;display:flex;gap:6px;align-items:center}.pf-sort select{font-size:12px}
+.irow{display:grid;grid-template-columns:40px minmax(0,1fr) 84px 168px 14px;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer}
+.irow:first-child{border-top:0}.irow:hover{background:var(--panel)}.irow:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.irank{width:32px;height:32px;line-height:1;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
+.irank.top{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.itext{margin:0;font-weight:600;font-size:15px;line-height:1.35}
+.imeta{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;color:var(--muted)}
+.istat{text-align:right}.istat .v{display:block;font-size:15px;font-variant-numeric:tabular-nums}.istat .l{display:block;font-size:11px;color:var(--muted)}
+.inext{justify-self:start;border-radius:2em;padding:2px 10px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.inext.ok{color:var(--good);border-color:var(--good)}.inext.go{color:var(--link);border-color:var(--link)}.inext.todo{color:var(--warn);border-color:var(--warn)}.inext.wait{color:var(--muted)}
+.istatus{display:flex;flex-direction:column;gap:3px;align-items:flex-start}.istatus .res{font-size:12px;color:var(--muted)}
+.ichev{color:var(--muted);font-size:20px}
+.igrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.igrid>.box{margin:0}.igrid>.wide{grid-column:1/-1}
+@media(max-width:1000px){.irow{grid-template-columns:40px minmax(0,1fr) auto 14px}.irow .istat{display:none}.igrid{grid-template-columns:1fr}}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:8px 0 12px}
+.runbar{position:relative;height:8px;border-radius:4px;background:var(--panel);border:1px solid var(--line);margin:14px 0 18px}
+.runbar i{display:block;height:100%;border-radius:4px;background:var(--link)}
+.evtable tr.hit{background:var(--warnbg)}
+.iexp{margin:0 0 0;padding:4px 16px 14px 70px;border-top:0;font-size:13px;color:var(--fg);background:var(--panel)}
+.iexp p{margin:4px 0}
+.iexp .k{margin:8px 0 2px}
+
+/* ---------- refresh: sidebar shell, cool neutrals, soft cards, blue activity scale ---------- */
+:root{--page:#fafafa;--card:#fff;--side:#f7f7f8;--bg:#fff;--panel:#f4f4f5;--fg:#18181b;--muted:#71717a;--line:#e4e4e7;--link:#2563eb;--good:#16a34a;--bad:#dc2626;--warn:#d97706;--done:#7c3aed;
+  --g0:#eef1f5;--g1:#cfe0fb;--g2:#93bdf6;--g3:#4b8fec;--g4:#1d6ad6;--cell-line:#0000;--bar:#a1a1aa;--pick:#18181b;--sel:#eff4ff;--warnbg:#fffbeb;--warnline:#fde68a;--hover:#ededf0;--sh:0 1px 2px #18181b0a,0 0 0 1px #18181b05;--r:12px}
+@media(prefers-color-scheme:dark){:root{--page:#0e0e10;--card:#18181b;--side:#121214;--bg:#18181b;--panel:#1f1f23;--fg:#fafafa;--muted:#a1a1aa;--line:#27272a;--link:#60a5fa;--good:#4ade80;--bad:#f87171;--warn:#fbbf24;--done:#a78bfa;
+  --g0:#222429;--g1:#1b3559;--g2:#1f4f91;--g3:#2f74d1;--g4:#5d9df6;--bar:#52525b;--pick:#fafafa;--sel:#172033;--warnbg:#241c0c;--warnline:#5a4413;--hover:#232327;--sh:0 1px 2px #0007}}
+body{background:var(--page);-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+main.wrap{max-width:none;padding:26px 40px 40px}
+main.wrap>section,main.wrap>footer{max-width:1240px;margin:0 auto}
+.phead{max-width:1240px;margin:0 auto 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.phead .btn{padding:4px 10px}
+.ptitle{margin:0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.box,.ov,.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.box>h3,details.fold>summary>h3{background:none;border-bottom:0;padding:14px 18px 6px;font-size:13.5px;border-radius:var(--r) var(--r) 0 0}
+.box>h3 small,details.fold>summary>h3 small{font-size:12px}
+.box>.in{padding:8px 18px 16px}.box>.in:first-child{padding-top:16px}
+details.fold:not([open])>summary h3{border-radius:var(--r);padding-bottom:14px}
+section[role=tabpanel]{gap:18px}
+.ov-top{background:none;border-bottom:1px solid var(--line);padding:12px 18px}
+.kpi strong{font-size:28px;letter-spacing:-.02em}
+.fact .big2{letter-spacing:-.015em}
+th{background:none;font-weight:500;color:var(--muted)}
+th,td{border-top-color:var(--line);padding:8px 8px}
+tr>:first-child{padding-left:18px}tr>:last-child{padding-right:18px}
+tbody tr.pick:hover,.irow:hover,.qm:hover{background:var(--panel)}
+.tag,.pill,.inext,.lbl{border-color:transparent;background:var(--panel)}
+.tag.ok,.pill.ready,.inext.ok,.lbl.for{background:color-mix(in srgb,var(--good) 12%,transparent);border-color:transparent}
+.tag.draft,.tag.sim,.pill.draft,.inext.todo{background:color-mix(in srgb,var(--warn) 14%,transparent);border-color:transparent}
+.inext.go{background:color-mix(in srgb,var(--link) 11%,transparent);border-color:transparent}
+.lbl.against{background:color-mix(in srgb,var(--bad) 11%,transparent);border-color:transparent}
+.pill.locked{background:var(--good);color:#fff}
+.inext{font-weight:500}
+.irow{padding:12px 18px;grid-template-columns:36px minmax(0,1fr) 150px 168px 14px}
+.irow.pg{grid-template-columns:90px minmax(0,1fr) 150px 170px 14px}
+.irow.ini3{grid-template-columns:90px minmax(0,1fr) 170px 14px}
+.irank{width:28px;height:28px;border:0;background:var(--panel)}
+.istat{display:grid;grid-template-columns:minmax(40px,1fr) auto;gap:2px 10px;align-items:center;text-align:right}
+.istat .l{grid-column:1/-1;text-align:left}.istat .v{font-size:13px}
+.ubar{height:6px;border-radius:3px;background:var(--g0);overflow:hidden}.ubar i{display:block;height:100%;border-radius:3px;background:var(--g3)}
+.ubar.ok i{background:var(--good)}.ubar.low i{background:var(--warn)}
+.nb,.qm{padding:12px 18px}
+.nb{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;border-top:1px solid var(--line)}
+.nb:first-child{border-top:0}.nb .n{color:var(--muted);font-variant-numeric:tabular-nums;grid-row:span 2;width:22px;height:22px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:12px}
+.nb .t{font-weight:600;grid-column:2}
+.nb .w{grid-column:2;color:var(--muted);font-size:13px}.nb .btn{grid-row:span 2;grid-column:3;grid-row-start:1}
+.btn{border-radius:8px;background:var(--card);box-shadow:0 1px 1px #18181b0a;border-color:var(--line)}
+.btn:hover{border-color:var(--bar);background:var(--panel)}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--card)}.btn.primary:hover{background:var(--fg);opacity:.88}
+input,select{border-radius:8px;border-color:var(--line);background:var(--card)}
+.prog,.runbar{background:var(--g0);border:0}.prog i{background:var(--good)}
+.flash,.banner{border-radius:var(--r)}
+#toast{border-radius:10px}
+.legend i{border-radius:3px}
+.core{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.kl{margin:0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.ksim{font-size:11px;font-weight:500;color:var(--muted);background:var(--panel);border-radius:2em;padding:0 7px;line-height:17px}
+.kv{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.kv>span:first-child{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kv.good>span:first-child{color:var(--good)}.kv.warn>span:first-child{color:var(--warn)}
+.kd{font-size:12px;font-weight:500;color:var(--link);background:var(--sel);border-radius:2em;padding:0 8px;line-height:19px}.kd.flat{color:var(--muted);background:var(--panel)}.kd:empty{display:none}
+.kx{font-size:12px;color:var(--muted)}
+.ks{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.spark{display:flex;align-items:flex-end;gap:3px;height:30px}.spark i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:var(--g1);transform-origin:bottom;animation:grow .6s cubic-bezier(.2,.8,.2,1) .1s both}.spark i.now{background:var(--g3)}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(max-width:1100px){.core{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.core{grid-template-columns:1fr}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}
+@keyframes sweep{from{transform:scaleX(0)}}
+.kpi strong,.fact .big2,.kv>span:first-child{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.ubar i,.bars .t,.prog i,.runbar i,.stack>div{transform-origin:left;animation:sweep .8s cubic-bezier(.2,.8,.2,1) .15s both}
+@media(max-width:760px){main.wrap{padding:18px 14px 32px}}
+@media(max-width:1000px){.irow{grid-template-columns:36px minmax(0,1fr) auto 14px}.irow.pg{grid-template-columns:72px minmax(0,1fr) auto 14px}.irow.ini3{grid-template-columns:60px minmax(0,1fr) auto 14px}.irow .istat{display:none}}
+.subnav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 2px}
+.subnav button{padding:8px 12px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500}
+.subnav button:hover{color:var(--fg)}.subnav [aria-selected=true]{color:var(--fg);border-bottom-color:var(--fg);font-weight:600}
+.subnav .ct{margin-left:6px;font-size:12px;color:var(--muted)}
+.steps-tools{display:flex;gap:14px;justify-content:flex-end;margin:0 0 6px}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:6px;margin-bottom:10px;min-width:0}
+.step-hd{margin:0;font:inherit}
+.step-h{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;width:100%;padding:14px 18px;cursor:pointer;border-radius:6px}
+.step-h:hover{background:color-mix(in srgb,var(--fg) 3%,transparent)}.step-h:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.step-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.step-t{font-family:var(--serif);font-size:17px;font-weight:500;color:var(--fg)}.step-t small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.step-s{font-size:12.5px;color:var(--muted);text-align:right;max-width:240px}
+.chev{width:9px;height:9px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s;margin:0 4px 4px 0}
+.step-h[aria-expanded=true] .chev{transform:rotate(-135deg);margin:4px 4px 0 0}
+.step-h[aria-expanded=true]{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.step>.step-b{border-top:1px solid var(--line);padding:14px 18px 18px}
+@media (max-width:640px){.step-s{display:none}}
+.qa-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}.qa-list .lbl{margin-right:8px}
+.qa-score{margin:0 0 8px;font-size:15px}.qa-score b{font-family:var(--serif);font-size:22px;font-weight:500;margin-right:8px}
+.getres pre.prompt{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin:6px 0;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.sdemo{margin:12px 0 0 8px;align-self:flex-start;border-radius:2em;padding:0 9px;font-size:12px;line-height:20px;font-weight:500;color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.pipe{margin:0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pipe button{font:inherit;color:var(--link);background:none;border:0;padding:0;cursor:pointer}.pipe button:hover{text-decoration:underline}
+.ovhead h2{margin:0 0 4px;font-size:20px}.ovhead p{margin:0;max-width:80ch}
+.back-home{margin-right:12px;font-size:13px;color:var(--link);text-decoration:none}
+.k{margin-bottom:2px}
+.rowinfo{border-left:3px solid var(--line);padding-left:10px}
+
+/* newsprint theme */
+:root{color-scheme:light;--page:#f5f5f2;--card:#fbfbf9;--bg:#fbfbf9;--side:#efeeea;--panel:#ebeae5;--hover:#e5e4de;--fg:#1b1b19;--muted:#6f6d67;
+  --line:#d9d8d2;--rule:#1b1b19;--accent:#e4572e;--link:#b8391a;--sel:#fbe5dc;--good:#3d7a4f;--warn:#9a6a12;--bad:#9b2c2c;--done:#5b4f86;
+  --g0:#e6e5df;--g1:#f3cbbb;--g2:#eb9a7c;--g3:#e4572e;--g4:#b8391a;--bar:#a9a79f;--pick:#1b1b19;--warnbg:#f6efdc;--warnline:#e2cf9c;
+  --sh:none;--r:4px;--serif:ui-serif,"New York","Iowan Old Style",Georgia,serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#161614;--card:#1c1c1a;--bg:#1c1c1a;--side:#121211;--panel:#252522;--hover:#2a2a27;--fg:#ecebe6;
+  --muted:#9b998f;--line:#34332f;--rule:#ecebe6;--accent:#ee6a42;--link:#f2875f;--sel:#3a221a;--good:#7fb38c;--warn:#d6a74a;--bad:#e07c78;--done:#a99be0;
+  --g0:#2f2e2a;--g1:#57291b;--g2:#8e3a22;--g3:#e4572e;--g4:#f39a7a;--bar:#5f5d57;--pick:#ecebe6;--warnbg:#2a2214;--warnline:#5c4a22}}
+.ptitle,.hero h1{font-family:var(--serif);font-weight:500;letter-spacing:-.01em}.ptitle{font-size:28px}
+.box>h3,details.fold>summary>h3{font-family:var(--serif);font-size:17px;font-weight:500;letter-spacing:-.005em}
+.box>h3 small,details.fold>summary>h3 small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px;font-weight:400}
+.box,.ov,.kpis,.kc,.card,.row{box-shadow:none}
+.kc{border-top:2px solid var(--rule)}
+.kl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kv>span:first-child,.kpi strong,.fact .big2{font-family:var(--serif);font-weight:500}
+.kd{font:500 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--link);background:var(--sel);border-radius:3px}
+.spark i.now{background:var(--accent)}.spark i{background:var(--g0)}
+.ubar i{background:var(--fg)}.ubar.ok i{background:var(--good)}.ubar.low i{background:var(--warn)}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--page)}
+.tag,.pill,.inext,.lbl,.ksim,.sdemo{border-radius:3px}
+:root{--sbw:232px}
+.side{position:fixed;inset:0 auto 0 0;width:var(--sbw);background:var(--side);border-right:1px solid var(--line);z-index:5;display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto;font-size:13.5px;line-height:1.3}
+body>main{margin-left:var(--sbw)!important}
+.side-tog{display:none;align-items:center;justify-content:flex-start;text-align:left;gap:8px;width:100%;padding:6px 8px;border-radius:8px;font-weight:600;color:var(--fg)}
+.side-tog:hover{background:var(--hover)}.side-tog .bars{color:var(--muted);font-size:15px}
+.side-body{display:flex;flex-direction:column;gap:1px;flex:1}
+.srow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;color:var(--muted);text-decoration:none}
+a.srow:hover{background:var(--hover);color:var(--fg)}
+.srow.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:var(--sh)}
+.slabel{font-size:12px;color:var(--muted);padding:12px 8px 4px;margin:0}
+.sfold{display:flex;align-items:center;border-radius:8px}
+.sfold:hover{background:var(--hover)}
+.stw{flex:none;width:22px;height:28px;display:grid;place-items:center;color:var(--muted);font-size:11px;border-radius:6px;transition:transform .15s}
+.sfold a{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 0;color:var(--muted);text-decoration:none}
+.sfold a:hover,.sfold.cur a{color:var(--fg)}.sfold.cur a{font-weight:600}
+.sfold svg{flex:none;width:15px;height:15px}
+.sname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skids{margin:1px 0 6px 15px;padding-left:7px;border-left:1px solid var(--line);display:grid;gap:1px}
+.side nav{display:grid;gap:1px;margin:0;overflow:visible}
+.side nav button,.skids>a{display:flex;align-items:center;width:100%;padding:6px 10px;font-size:13px;border:0;border-radius:8px;color:var(--muted);font-weight:500;text-decoration:none;white-space:nowrap}
+.side nav button:hover,.skids>a:hover{background:var(--hover);color:var(--fg)}
+.side nav [aria-selected=true]{background:var(--card);color:var(--fg);font-weight:600;box-shadow:var(--sh);border:0}
+.side nav .ct{margin-left:auto;background:none;color:var(--muted);font-weight:500;padding:0;min-width:0}
+.side-gap{flex:1}
+.srow.on,.side nav [aria-selected=true]{background:none;box-shadow:inset 2px 0 var(--accent);border-radius:0 6px 6px 0}
+@media(max-width:760px){
+  .side{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px}
+  body>main{margin-left:0!important}
+  .side-tog{display:flex}.side-body{display:none;margin-top:4px}.side.open .side-body{display:flex}.side-gap{display:none}}
+</style>
+</head>
+<body>
+<aside class="side" id="side" aria-label="Projects"><button class="side-tog" type="button" id="side-tog" aria-expanded="false" aria-controls="side-body"><span class="bars">☰</span><span class="sname">Crewline</span></button><div class="side-body" id="side-body"><a class="srow" href="#" id="nav-projects">Projects</a><a class="srow" href="https://oleenamak.ca/prototypes/growth-rd-engine/" target="_blank" rel="noopener noreferrer">How it works</a><p class="slabel">All projects</p><div class="sfold cur" data-open="true"><button class="stw" type="button" aria-label="Show sections of Crewline" aria-expanded="true">▾</button><a href="#" aria-current="page"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 4.5c0-.8.7-1.5 1.5-1.5h2.8l1.4 1.5h4.8c.8 0 1.5.7 1.5 1.5v5.5c0 .8-.7 1.5-1.5 1.5h-9c-.8 0-1.5-.7-1.5-1.5z"></path></svg><span class="sname">Crewline</span></a></div><div class="skids"><nav role="tablist" aria-label="Views" id="tabs"><button id="t-overview" role="tab" aria-controls="p-overview" aria-selected="true" tabindex="0">Overview</button><button id="t-bench" role="tab" aria-controls="p-bench" aria-selected="false" tabindex="-1">Experiments<span class="ct">4</span></button><button id="t-evidence" role="tab" aria-controls="p-evidence" aria-selected="false" tabindex="-1">Discovery<span class="ct">7</span></button><button id="t-learnings" role="tab" aria-controls="p-learnings" aria-selected="false" tabindex="-1">Learnings<span class="ct">3</span></button></nav></div><span class="side-gap"></span></div></aside>
+
+<main class="wrap">
+<div class="phead"><h1 class="ptitle" id="ptitle">Overview</h1><span class="sp"></span><span class="tag">Synthetic data</span><span class="muted small">Updated Dec 28, 2026</span></div>
+
+<section role="tabpanel" id="p-overview" aria-labelledby="t-overview">
+<div class="box"><div class="in ovhead"><p class="k">About this project</p><p>Fully synthetic, offline demo: a home-services contractor marketplace growth program, walking the whole methodology end to end (opportunity, decision, test, synthetic results, approved learning) with no real company or API calls involved.</p></div><p class="in pipe">1 initiative, 7 ideas: 1 running, 3 decided, 3 in discovery.</p></div>
+<div class="core" aria-label="Key metrics">
+<div class="kc"><p class="kl">Decisions</p><p class="kv"><span>3</span><span class="kd">up from 1</span></p><div class="spark" title="Last 12 weeks"><i style="height:14%"></i><i style="height:9%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:32%"></i><i style="height:28%"></i><i style="height:42%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:78%"></i><i class="now" style="height:100%"></i></div><p class="ks">Tests decided in the last 90 days, vs. the 90 days before</p></div>
+<div class="kc"><p class="kl">Learnings</p><p class="kv"><span>3</span><span class="kd">up from 1</span></p><div class="spark" title="Last 12 weeks"><i style="height:14%"></i><i style="height:9%"></i><i style="height:22%"></i><i style="height:18%"></i><i style="height:32%"></i><i style="height:28%"></i><i style="height:42%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:78%"></i><i class="now" style="height:100%"></i></div><p class="ks">Approved in the last 90 days — one from every decided test</p></div>
+<div class="kc"><p class="kl">Decision-ready rate</p><p class="kv"><span>100%</span><span class="kx">3 of 3</span></p><div class="ubar"><i style="width:100%"></i></div><p class="ks">Closed tests that gave a learning you can act on</p><p class="ks">The test now running builds directly on an earlier test's learning</p></div>
+<div class="kc"><p class="kl">Forecast accuracy</p><p class="kv"><span>~1 pt</span></p><p class="ks">Average gap between the "if it works" call and the actual result, across the 3 tests decided so far (1 more still running)</p></div>
+</div>
+<div class="box"><h3>Next best actions <small>4 things need you. Finishing work in flight comes first.</small></h3><div>
+<div class="nb"><span class="n">1</span><span class="t">Answer dropoff</span><span class="w">A diagnostic question. Answer it by a data pull across the verification funnel; no experiment needed.</span><button class="btn small" type="button" data-goto="t-evidence">Go</button></div>
+<div class="nb"><span class="n">2</span><span class="t">Answer whyghost</span><span class="w">A diagnostic question. Answer it by a short survey to contractors who verified but never scheduled; no experiment needed.</span><button class="btn small" type="button" data-goto="t-evidence">Go</button></div>
+<div class="nb"><span class="n">3</span><span class="t">Finish pertrade's plan</span><span class="w">Missing the number that counts as a win, so it can't be scored or locked yet.</span><button class="btn small" type="button" data-goto="t-evidence">Go</button></div>
+<div class="nb"><span class="n">4</span><span class="t">Review the per-job pricing opportunity</span><span class="w">An evidence-backed opportunity waiting on your call before it becomes an idea.</span><button class="btn small" type="button" data-goto="t-evidence">Go</button></div>
+</div><p class="small muted" style="margin:0;padding:0 16px 12px">Ordered by what's most overdue — a stalled plan, an unanswered question — not by expected impact.</p></div>
+<div class="box"><h3>Running <small>Tests collecting results</small></h3><table><tr><th>Hypothesis</th><th>Progress</th><th>Expected call</th><th>Started</th></tr><tr><td><button class="go key" type="button" data-open-exp="guarantee">guarantee</button></td><td class="small">52% of 120 counted</td><td class="small">~27 days</td><td class="small">Nov 20, 2026</td></tr></table></div>
+<div class="box"><h3>Decided <small>Every closed test, newest first</small></h3><table><tr><th>Hypothesis</th><th>Result</th><th>The rule said</th><th>Confidence</th><th>Closed</th></tr>
+<tr><td><button class="go key" type="button" data-open-exp="matchquality">matchquality</button></td><td class="st ready">it works</td><td class="small">it works</td><td class="small">0.7 → 5.0</td><td class="small">Dec 24, 2026</td></tr>
+<tr><td><button class="go key" type="button" data-open-exp="walkthrough">walkthrough</button></td><td class="st ready">it works</td><td class="small">it works</td><td class="small">0.6 → 4.6</td><td class="small">Nov 29, 2026</td></tr>
+<tr><td><button class="go key" type="button" data-open-exp="earnings-estimate">earnings-estimate</button></td><td class="st">doesn't clear the bar</td><td class="small">doesn't clear the bar</td><td class="small">0.6 → 2.0</td><td class="small">Nov 3, 2026</td></tr>
+</table></div>
+</section>
+
+<section role="tabpanel" id="p-learnings" aria-labelledby="t-learnings" hidden>
+<div class="box"><h3>What you've learned <small>A learning counts once you approve it</small></h3><div class="in">
+<p class="small muted"><button class="go key" type="button" data-open-exp="matchquality">matchquality</button> · Contractors return for a 2nd job · C1 approved</p>
+<div class="learn"><p class="k">What you learned</p><p>94 of 150 contractors picked the skill-matched job over the zip-only one (63%), against a target of 55%. Result: it works. Next: match on skill and radius by default; retire zip-only matching. It bears on C1: contractors trust that matched jobs are worth taking.</p><p class="k" style="margin-top:8px">What this sets up</p><p>Nothing bigger — this closes out C1, the core matching trust the whole initiative leans on. It ships as the default and the team moves on; there's no larger bet riding on it.</p><p class="small muted">Applies to: This project (verified contractors in active markets)</p><p class="small st ready">Decision-ready</p></div>
+<p class="small muted" style="margin-top:14px"><button class="go key" type="button" data-open-exp="walkthrough">walkthrough</button> · Contractors return for a 2nd job · C3 approved</p>
+<div class="learn"><p class="k">What you learned</p><p>79 of 130 verified contractors scheduled a first job within 7 days of watching the walkthrough video (61%), against a target of 50%. Result: it works. Next: send the video to every newly verified contractor. It bears on C3: verified contractors feel ready enough to schedule a first job quickly.</p><p class="k" style="margin-top:8px">What this sets up</p><p>This is what justified the <button class="go key" type="button" data-open-exp="guarantee">guarantee</button> test — a bigger, costlier bet ($380 vs. $20, 65 days vs. 5) on the same mechanism: fast clarity beats a fading intent. Walkthrough proved that cheaply on an easy outcome (take a first job); guarantee now spends real money to see if the same lever moves the hard one — a second job, the number the initiative actually needs.</p><p class="small muted">Applies to: This project (verified contractors in active markets)</p><p class="small st ready">Decision-ready</p></div>
+<p class="small muted" style="margin-top:14px"><button class="go key" type="button" data-open-exp="earnings-estimate">earnings-estimate</button> · Contractors return for a 2nd job · C2 approved</p>
+<div class="learn"><p class="k">What you learned</p><p>26 of 110 sign-up starts clicked through to verification after seeing a personalized earnings estimate (24%), against a target of 40% (kill line 30%). Result: it doesn't clear the bar. Next: try a single-question start instead of a full estimate before dropping the approach. It bears on C2: the sign-up pitch gets qualified applicants to finish verification.</p><p class="k" style="margin-top:8px">What this sets up</p><p>A smaller next step, not a bigger one — a miss lowers the stakes rather than raising them. The single-question start retests the same C2 condition at a fraction of the cost before any bigger spend is considered.</p><p class="small muted">Applies to: This project (sign-up applicants in active markets)</p><p class="small st ready">Decision-ready</p></div>
+</div></div>
+<div class="box"><h3>Win rates by category <small>Starts from a cross-project base rate; updates as Crewline's own results come in (3 so far)</small></h3><table><tr><th>Category</th><th class="n">Win rate</th><th class="n">Results</th><th class="n">Wins</th><th class="n">Tests for 80% odds of a win</th></tr>
+<tr style="font-weight:600"><td>All</td><td class="n">67%</td><td class="n">3</td><td class="n">2</td><td class="n">2</td></tr>
+<tr><td>Channel</td><td class="n">38%</td><td class="n">0</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>Message</td><td class="n">29%</td><td class="n">1</td><td class="n">0</td><td class="n">5</td></tr>
+<tr><td>Offer</td><td class="n">38%</td><td class="n">0</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>Pricing</td><td class="n">38%</td><td class="n">0</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>Process</td><td class="n">38%</td><td class="n">0</td><td class="n">0</td><td class="n">4</td></tr>
+<tr><td>Product</td><td class="n">57%</td><td class="n">1</td><td class="n">1</td><td class="n">2</td></tr>
+<tr><td>Trust</td><td class="n">61%</td><td class="n">1</td><td class="n">1</td><td class="n">2</td></tr>
+</table><p class="small muted" style="padding:8px 16px 12px;margin:0">A single result nudges this estimate — it doesn't override it. That's why a 1-for-1 category here isn't shown at 100%.</p></div>
+</section>
+
+<section role="tabpanel" id="p-bench" aria-labelledby="t-bench" hidden>
+<div id="ini-home" class="col"><div class="box"><h3>Initiatives<small>An outcome by a date. Work back to what needs to be true, then test the parts you're least sure of.</small></h3><div><div class="irow ini3"><span class="pill ready">Active</span><div class="imain"><p class="itext">Contractors return for a 2nd job</p><p class="small muted" style="margin:2px 0 0">150 new contractors complete 2 jobs within 60 days of applying</p><p class="imeta"><span>By Mar 31, 2027</span><span>93 days left</span></p></div><span class="inext go">Next: C4</span><span class="ichev">›</span></div></div></div></div>
+<div id="x-home" class="col"><div class="box"><h3>Experiments<small>Click one to open its plan, change it, or follow its results.</small></h3><div>
+<div class="irow pg" tabindex="0" aria-label="Open the experiment for matchquality" data-open-exp="matchquality"><span class="key">matchquality</span><div class="imain"><p class="itext">We believe contractors trust a job matched to their stated skills and radius more than one assigned by zip code alone, because a skill-matched job feels relevant instead of random</p><p class="imeta"><span>Blind preference test</span><span>150 verified contractors</span><span class="lbl">Contractors return for a 2nd job · C1</span></p></div><div class="istat"><div class="ubar"><i style="width:100%"></i></div><span class="v">100%</span><span class="l">of 150 counted</span></div><div class="istatus"><span class="inext ok">Decided</span><span class="res">it works</span></div><span class="ichev">›</span></div>
+<div class="irow pg" tabindex="0" aria-label="Open the experiment for walkthrough" data-open-exp="walkthrough"><span class="key">walkthrough</span><div class="imain"><p class="itext">We believe a 60-second video showing a real contractor's first job raises the share of verified contractors who schedule a first job within 7 days, because it shows exactly what to expect</p><p class="imeta"><span>Video test</span><span>130 verified contractors</span><span class="lbl">Contractors return for a 2nd job · C3</span></p></div><div class="istat"><div class="ubar"><i style="width:100%"></i></div><span class="v">100%</span><span class="l">of 130 counted</span></div><div class="istatus"><span class="inext ok">Decided</span><span class="res">it works</span></div><span class="ichev">›</span></div>
+<div class="irow pg" tabindex="0" aria-label="Open the experiment for earnings-estimate" data-open-exp="earnings-estimate"><span class="key">earnings-estimate</span><div class="imain"><p class="itext">We believe showing a personalized weekly-earnings estimate at sign-up raises the share of applicants who start verification, because it makes the payoff concrete before they commit any time</p><p class="imeta"><span>Message test</span><span>110 sign-up starts</span><span class="lbl">Contractors return for a 2nd job · C2</span></p></div><div class="istat"><div class="ubar"><i style="width:100%"></i></div><span class="v">100%</span><span class="l">of 110 counted</span></div><div class="istatus"><span class="inext ok">Decided</span><span class="res">doesn't clear the bar</span></div><span class="ichev">›</span></div>
+<div class="irow pg" tabindex="0" aria-label="Open the experiment for guarantee" data-open-exp="guarantee"><span class="key">guarantee</span><div class="imain"><p class="itext">We believe guaranteeing a first job within 48 hours of verification raises the share of verified contractors who return for a second job within 60 days, because fast proof of easy income builds the habit before motivation fades</p><p class="imeta"><span>Live A/B test</span><span>120 verified contractors</span><span class="lbl">Contractors return for a 2nd job · C4</span></p></div><div class="istat"><div class="ubar ok"><i style="width:52%"></i></div><span class="v">52%</span><span class="l">of 120 counted</span></div><div class="istatus"><span class="inext go">Running</span></div><span class="ichev">›</span></div>
+</div></div></div>
+
+<div id="bench-main" class="col" hidden>
+<div><button class="go back" id="x-back" type="button">← All experiments</button></div>
+
+<div id="exp-guarantee" class="expcard exp-detail" hidden>
+<div class="ov"><div class="ov-top"><span class="pill locked">Locked</span><span class="key">guarantee</span><span class="muted">Live A/B test, about 65 days total, about $380</span><span class="lbl">Contractors return for a 2nd job · C4 · tries to fix it</span></div><div class="ov-hyp"><p class="k">The hypothesis</p><p class="claim2">We believe guaranteeing a first job within 48 hours of verification raises the share of verified contractors who return for a second job within 60 days, because fast proof of easy income builds the habit before motivation fades.</p></div><div class="facts"><div class="fact"><p class="k">What we measure</p><p class="v">Share of verified contractors who complete a second paid job within 60 days of verification</p></div><div class="fact"><p class="k">It wins at</p><p class="big2">45.0%+</p><p class="v">Expect 55% if it works, 30% if not (baseline today: 32%).</p></div><div class="fact"><p class="k">Who gets it</p><p class="big2">120 verified contractors</p><p class="v">Split 60/60: guaranteed first match vs. standard queue.</p></div><div class="fact"><p class="k">Ship when</p><p class="big2">80% sure</p><p class="v">Stop below 30%. Checked at halfway and at the end.</p></div><div class="fact"><p class="k">Decision window</p><p class="big2">60 days</p><p class="v">Each contractor counts once 60 days have passed since verification.</p></div></div><div class="outcomes"><div class="yes"><p class="k">If it works</p><p class="v">Make the 48-hour guarantee the default for every newly verified contractor</p></div><div class="no"><p class="k">If it doesn't work</p><p class="v">Drop the guarantee, and look for a cheaper lever on C4</p></div></div></div>
+<div class="box live" style="margin-top:16px"><h3>Running</h3><div class="facts"><div class="fact"><p class="k">Progress</p><p class="big2">52%</p><p class="v">62 of 120 verified contractors counted</p></div><div class="fact"><p class="k">Started</p><p class="big2">Nov 20, 2026</p><p class="v">38 days in, about 27 days left</p></div><div class="fact"><p class="k">Next check</p><p class="big2">Halfway</p><p class="v">Automatic call at 50% and at the end</p></div></div></div>
+
+<div class="bench" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px">
+<div class="col" style="display:grid;gap:10px">
+<div class="steps-tools"><button class="go small" type="button" data-steps-open>Open all</button><button class="go small" type="button" data-steps-close>Close all</button></div>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-shape-b"><span class="step-n">1</span><span class="step-t">Shape the test<small>The rates, how many you can reach, and the decision window.</small></span><span class="step-s">52% now, target 45%+ · 120 verified contractors</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-shape-b" hidden>
+<p>Baseline: 32% of verified contractors return for a second paid job within 60 days today, with no guarantee in place.</p>
+<p>Expect 55% if the guarantee works, 30% if it doesn't — a 23-point swing either direction off baseline.</p>
+<p>Win bar: 45.0%+. Kill line: at or below 30% (today's baseline means the guarantee isn't earning its cost).</p>
+<p>Reach: 120 verified contractors, enrolled as they pass verification over a roughly two-week window, split 60/60 between a guaranteed first match and the standard queue.</p>
+<p class="tip">This builds on the <button class="go key" type="button" data-open-exp="walkthrough">walkthrough</button> learning — if the friction was mostly not knowing what to expect rather than low interest, a guaranteed fast match should convert that readiness into an actual second job.</p>
+</div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-inputs-b"><span class="step-n">2</span><span class="step-t">Assumptions<small>Where each number in the plan comes from.</small></span><span class="step-s">4 of 4 numbers confirmed</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-inputs-b" hidden>
+<table><tr><th>Number</th><th>Source</th><th>Confidence</th></tr>
+<tr><td>32% baseline return rate</td><td class="small">60 days of verification→second-job data, last cohort</td><td class="small st ready">Confirmed</td></tr>
+<tr><td>120 reachable verified contractors</td><td class="small">Verification pipeline forecast for the enrollment window</td><td class="small st ready">Confirmed</td></tr>
+<tr><td>~$9/contractor guarantee cost</td><td class="small">Ops estimate, based on the walkthrough rollout's ops load</td><td class="small st ready">Confirmed</td></tr>
+<tr><td>55% / 30% if it works / doesn't</td><td class="small">Judgment call, sized off the walkthrough test's lift</td><td class="small st ready">Confirmed</td></tr>
+</table></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-aud-b"><span class="step-n">3</span><span class="step-t">Audience and segments<small>Who goes in, who's left out, and the splits you'll read the result by.</small></span><span class="step-s">4 must-haves, 4 signals, 3 segments</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-aud-b" hidden>
+<p class="k">Must-haves</p><p>Passed verification during the enrollment window · based in a market with 2+ active job categories · no prior guarantee offer · not previously flagged for job-quality issues.</p>
+<p class="k">Signals tracked</p><p>Trade category, market density, time-of-day availability, prior gig-platform experience.</p>
+<p class="k">Segments to read the result by</p><p>Trade category (plumbing / electrical / HVAC / handyman) · market density (high vs. low) · prior experience (new to gig work vs. experienced).</p>
+</div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-metrics-b"><span class="step-n">4</span><span class="step-t">Success metrics<small>The one primary metric that decides the call, and the indicators that explain it.</small></span><span class="step-s">Primary set · 3 leading indicators</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-metrics-b" hidden>
+<p class="k">Primary</p><p>Share who complete a second paid job within 60 days of verification.</p>
+<p class="k">Leading indicators</p><p>Share who view their guaranteed first match within 48 hours · share who accept it · median days between first and second completed job.</p>
+</div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-risks-b"><span class="step-n">5</span><span class="step-t">Risks<small>What could make the answer wrong, or cost you.</small></span><span class="step-s">6 risks, 2 likely</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-risks-b" hidden><ul class="ul">
+<li><b>(Likely)</b> Guaranteed jobs get back-filled with lower-quality leads to hit the 48-hour window, which could hurt first-job ratings and indirectly second-job odds.</li>
+<li><b>(Likely)</b> Ops can't fulfill the 48-hour guarantee in low-density markets, understating the real effect there.</li>
+<li>Contractors game the guarantee — verify, take the free first job, never return — without intending to stay active.</li>
+<li>The $9/contractor cost scales worse than expected once this leaves the test and runs at full volume.</li>
+<li>The matchquality and walkthrough fixes are already shipped and may lift the baseline return rate on their own, muddying what this test can claim credit for.</li>
+<li>Customers on the other side may notice and dislike artificially prioritized "guarantee" job postings.</li>
+</ul></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-cost-b"><span class="step-n">6</span><span class="step-t">Cost<small>In dollars and in your hours.</small></span><span class="step-s">$380 and about 14 hours</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-cost-b" hidden>
+<p>$380 in guarantee fulfillment and backfill incentive, plus about 14 hours of ops setup and twice-weekly monitoring through the enrollment window.</p>
+</div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-run-b"><span class="step-n">7</span><span class="step-t">Agent brief<small>Exactly what the agent receives to run the test.</small></span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in getres" id="gt-run-b" hidden>
+<pre class="prompt">Enroll the next 120 contractors who pass verification, in the order they verify. Randomly assign 60 to the guaranteed first-match queue and 60 to the standard queue. For the guaranteed group, confirm a first job match within 48 hours of verification or flag it to ops. Track, per contractor: verification date, first-job completion date, second-job completion date. Run the automatic call at 50% of contractors reaching their 60-day mark, and again at 100%. Do not look at the split before either checkpoint.</pre>
+</div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="gt-qa-b"><span class="step-n">8</span><span class="step-t">Design review (QA)<small>Checks the parts agree and scores the design against a standard.</small></span><span class="step-s">Passed: 91 of 100</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="gt-qa-b" hidden>
+<p class="qa-score"><b>91</b> of 100</p><ul class="qa-list">
+<li><span class="lbl for">Pass</span> States one specific change (a 48-hour guarantee), who it's for, and the mechanism (fast proof of income beats a fading intent)</li>
+<li><span class="lbl for">Pass</span> Primary metric and exposure event are both named — second job, within 60 days of verification</li>
+<li><span class="lbl for">Pass</span> Win bar, kill line, and the in-between case are all specified</li>
+<li><span class="lbl for">Pass</span> Tied to C4 on the initiative's list, as a fix</li>
+<li><span class="lbl against">Flag</span> No explicit guardrail yet for job quality on the guaranteed side — added a first-job rating floor as a monitoring check</li>
+</ul></div></section>
+</div>
+<aside class="box sticky"><h3>Before you lock</h3><div class="in"><p class="small" style="margin:0 0 10px">Locked</p><div class="ubar ok" style="margin-bottom:12px"><i style="width:100%"></i></div><p class="small muted">Everything is frozen. Results are checked at 50% and 100% of the way through.</p><p class="mono small muted" style="margin-top:8px">ID exp_guarantee_2026</p></div></aside>
+</div>
+</div>
+
+<div id="exp-matchquality" class="expcard exp-detail" hidden>
+<div class="ov"><div class="ov-top"><span class="pill locked">Decided</span><span class="key">matchquality</span><span class="muted">Blind preference test, 2 business days, about $40</span><span class="lbl">Contractors return for a 2nd job · C1 · checks it</span></div><div class="ov-hyp"><p class="k">The hypothesis</p><p class="claim2">We believe contractors trust a job matched to their stated skills and radius more than one assigned by zip code alone, because a skill-matched job feels relevant instead of random.</p></div><div class="facts"><div class="fact"><p class="k">What we measure</p><p class="v">Share of contractors who pick the skill-matched offer over the zip-only one</p></div><div class="fact"><p class="k">It wins at</p><p class="big2">55.0%+</p><p class="v">Expect 60% if it works, 45% if not.</p></div><div class="fact"><p class="k">Who gets it</p><p class="big2">150 verified contractors</p><p class="v">Shown both, picked one (within-subject).</p></div><div class="fact"><p class="k">Shipped when</p><p class="big2">80% sure</p><p class="v">Checked once, at 150 responses.</p></div><div class="fact"><p class="k">Decision window</p><p class="big2">Same session</p><p class="v">Each person counts once they pick.</p></div></div><div class="outcomes"><div class="yes"><p class="k">If it works</p><p class="v">Match on skill and radius by default; retire zip-only matching</p></div><div class="no"><p class="k">If it doesn't work</p><p class="v">Keep zip-only matching; look for a cheaper lever on C1</p></div></div></div>
+<div class="box" style="margin-top:16px"><h3>Result</h3><div class="facts"><div class="fact"><p class="k">Result</p><p class="big2">63%</p><p class="v">94 of 150, against a target of 55%</p></div><div class="fact"><p class="k">Closed</p><p class="big2">Dec 24, 2026</p><p class="v">2 days after launch</p></div><div class="fact"><p class="k">Confidence</p><p class="big2">0.7 → 5.0</p><p class="v">Prior updated after the result</p></div></div></div>
+<div class="verdict ok" style="margin-top:16px"><b>It works.</b><p>94 of 150 contractors picked the skill-matched job (63%), clearing the 55% bar. Matching ships on skill and radius by default; zip-only matching is retired.</p></div>
+<div class="bench" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px">
+<div class="col" style="display:grid;gap:10px">
+<div class="steps-tools"><button class="go small" type="button" data-steps-open>Open all</button><button class="go small" type="button" data-steps-close>Close all</button></div>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-shape-b"><span class="step-n">1</span><span class="step-t">Shape the test</span><span class="step-s">63% result, target 55%+</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-shape-b" hidden><p>Baseline for a win is 50% (even odds between two offers). Win bar set above even odds at 55%, so the result has to be a real, not random, preference.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-inputs-b"><span class="step-n">2</span><span class="step-t">Assumptions</span><span class="step-s">3 of 3 confirmed</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-inputs-b" hidden><p>No prior preference data existed, so the null was set at 50/50 (indifference). 150-response sample size was sized to detect a 10-point swing off that null at 80% power.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-aud-b"><span class="step-n">3</span><span class="step-t">Audience and segments</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-aud-b" hidden><p>150 verified contractors across all active trades and markets, no must-haves beyond active verification. Read by trade category and market density; no segment reversed the headline result.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-risks-b"><span class="step-n">5</span><span class="step-t">Risks</span><span class="step-s">1 likely, flagged</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-risks-b" hidden><p><b>(Likely)</b> Order effect — whichever offer is shown first gets picked more. Mitigated by randomizing which offer appears first for each contractor; checked afterward, no order effect found.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-cost-b"><span class="step-n">6</span><span class="step-t">Cost</span><span class="step-s">$40 and 3 hours</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-cost-b" hidden><p>$40 in incentive credit to respondents, about 3 hours to build and send the pairwise offer.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="mq-qa-b"><span class="step-n">8</span><span class="step-t">Design review (QA)</span><span class="step-s">Passed: 93 of 100</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="mq-qa-b" hidden><p class="qa-score"><b>93</b> of 100</p><p class="small muted">Full marks on the change, the metric, the bar, and the tie to C1. Half marks on the kill line, since a decisive "no" line wasn't separately set from the bar — a same-session preference test made that judged unnecessary.</p></div></section>
+</div>
+<aside class="box sticky"><h3>Closed</h3><div class="in"><p class="small muted" style="margin:0 0 10px">Decided Dec 24, 2026</p><div class="ubar ok" style="margin-bottom:12px"><i style="width:100%"></i></div><p class="small muted">94 of 150 picked the skill-matched job (63%), against a target of 55%. Result: it works.</p><p class="small"><button class="go" type="button" data-goto="t-learnings">See the full learning →</button></p><p class="mono small muted" style="margin-top:8px">ID exp_matchquality_2026</p></div></aside>
+</div>
+</div>
+
+<div id="exp-walkthrough" class="expcard exp-detail" hidden>
+<div class="ov"><div class="ov-top"><span class="pill locked">Decided</span><span class="key">walkthrough</span><span class="muted">Video test, 5 business days, about $20</span><span class="lbl">Contractors return for a 2nd job · C3 · tries to fix it</span></div><div class="ov-hyp"><p class="k">The hypothesis</p><p class="claim2">We believe a 60-second video showing a real contractor's first job raises the share of verified contractors who schedule a first job within 7 days, because it shows exactly what to expect and removes the "what do I actually do" hesitation.</p></div><div class="facts"><div class="fact"><p class="k">What we measure</p><p class="v">Share of verified contractors who schedule a first job within 7 days of verification</p></div><div class="fact"><p class="k">It wins at</p><p class="big2">50.0%+</p><p class="v">Expect 60% if it works, 35% if not (baseline historically 38%).</p></div><div class="fact"><p class="k">Who gets it</p><p class="big2">130 verified contractors</p><p class="v">All see the video right after verification.</p></div><div class="fact"><p class="k">Shipped when</p><p class="big2">80% sure</p><p class="v">Checked once, at 130 contractors, 7 days after their verification.</p></div><div class="fact"><p class="k">Decision window</p><p class="big2">7 days</p><p class="v">Each contractor counts once their 7-day window closes.</p></div></div><div class="outcomes"><div class="yes"><p class="k">If it works</p><p class="v">Send the video to every newly verified contractor</p></div><div class="no"><p class="k">If it doesn't work</p><p class="v">Drop it; look for a cheaper lever on C3</p></div></div></div>
+<div class="box" style="margin-top:16px"><h3>Result</h3><div class="facts"><div class="fact"><p class="k">Result</p><p class="big2">61%</p><p class="v">79 of 130, against a target of 50%</p></div><div class="fact"><p class="k">Closed</p><p class="big2">Nov 29, 2026</p><p class="v">7 days after launch</p></div><div class="fact"><p class="k">Confidence</p><p class="big2">0.6 → 4.6</p><p class="v">Prior updated after the result</p></div></div></div>
+<div class="verdict ok" style="margin-top:16px"><b>It works.</b><p>79 of 130 verified contractors scheduled a first job within 7 days (61%), well clear of the 50% bar and the historical 38% baseline. Ships to every newly verified contractor.</p></div>
+<div class="bench" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px">
+<div class="col" style="display:grid;gap:10px">
+<div class="steps-tools"><button class="go small" type="button" data-steps-open>Open all</button><button class="go small" type="button" data-steps-close>Close all</button></div>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-shape-b"><span class="step-n">1</span><span class="step-t">Shape the test</span><span class="step-s">61% result, target 50%+</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-shape-b" hidden><p>Baseline 38% schedule within 7 days today with no video. Win bar set at 50%+ — a 12-point lift large enough to justify sending video to every contractor going forward.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-inputs-b"><span class="step-n">2</span><span class="step-t">Assumptions</span><span class="step-s">3 of 3 confirmed</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-inputs-b" hidden><p>38% baseline came from the last 90 days of verification-to-first-job timestamps. 130-contractor sample sized to detect a 10-point lift at 80% power.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-aud-b"><span class="step-n">3</span><span class="step-t">Audience and segments</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-aud-b" hidden><p>All verified contractors in active markets during the test window, no must-haves beyond verification. Read by trade category — the lift held in every trade, strongest in handyman (new to gig work, most likely to be unsure what to expect).</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-risks-b"><span class="step-n">5</span><span class="step-t">Risks</span><span class="step-s">1 likely, flagged</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-risks-b" hidden><p><b>(Likely)</b> Novelty effect — a one-time video lift that fades once every contractor has already seen it. Flagged for a 90-day follow-up check after full rollout.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-cost-b"><span class="step-n">6</span><span class="step-t">Cost</span><span class="step-s">$20 and 6 hours</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-cost-b" hidden><p>$20 in hosting, about 6 hours to script, shoot and edit a single reusable 60-second video.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="wt-qa-b"><span class="step-n">8</span><span class="step-t">Design review (QA)</span><span class="step-s">Passed: 90 of 100</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="wt-qa-b" hidden><p class="qa-score"><b>90</b> of 100</p><p class="small muted">Full marks on the change, metric, bar and tie to C3. Half marks on the guardrail — no explicit check that the video doesn't just delay rather than raise eventual scheduling; added as a watch item on the next review.</p></div></section>
+</div>
+<aside class="box sticky"><h3>Closed</h3><div class="in"><p class="small muted" style="margin:0 0 10px">Decided Nov 29, 2026</p><div class="ubar ok" style="margin-bottom:12px"><i style="width:100%"></i></div><p class="small muted">79 of 130 scheduled within 7 days (61%), against a target of 50%. Result: it works.</p><p class="small"><button class="go" type="button" data-goto="t-learnings">See the full learning →</button></p><p class="mono small muted" style="margin-top:8px">ID exp_walkthrough_2026</p></div></aside>
+</div>
+</div>
+
+<div id="exp-earnings-estimate" class="expcard exp-detail" hidden>
+<div class="ov"><div class="ov-top"><span class="pill locked">Decided</span><span class="key">earnings-estimate</span><span class="muted">Message test, 4 business days, about $25</span><span class="lbl">Contractors return for a 2nd job · C2 · tries to fix it</span></div><div class="ov-hyp"><p class="k">The hypothesis</p><p class="claim2">We believe showing a personalized weekly-earnings estimate at the top of the sign-up page raises the share of applicants who start verification, because it makes the payoff concrete before they commit any time.</p></div><div class="facts"><div class="fact"><p class="k">What we measure</p><p class="v">Share of sign-up starts who click "Start verification"</p></div><div class="fact"><p class="k">It wins at</p><p class="big2">40.0%+</p><p class="v">Expect 48% if it works, 24% if not. Kill line 30%.</p></div><div class="fact"><p class="k">Who gets it</p><p class="big2">110 sign-up starts</p><p class="v">Split evenly: earnings estimate vs. generic copy.</p></div><div class="fact"><p class="k">Shipped when</p><p class="big2">80% sure</p><p class="v">Checked once, at 110 starts.</p></div><div class="fact"><p class="k">Decision window</p><p class="big2">Same session</p><p class="v">Each person counts once they leave the sign-up page.</p></div></div><div class="outcomes"><div class="yes"><p class="k">If it works</p><p class="v">Make the earnings estimate the default sign-up header</p></div><div class="no"><p class="k">If it doesn't work</p><p class="v">Drop it; try a single-question start instead of a full estimate</p></div></div></div>
+<div class="box" style="margin-top:16px"><h3>Result</h3><div class="facts"><div class="fact"><p class="k">Result</p><p class="big2">24%</p><p class="v">26 of 110, against a target of 40% (kill line 30%)</p></div><div class="fact"><p class="k">Closed</p><p class="big2">Nov 3, 2026</p><p class="v">4 days after launch</p></div><div class="fact"><p class="k">Confidence</p><p class="big2">0.6 → 2.0</p><p class="v">Prior updated after the result</p></div></div></div>
+<div class="verdict no"><b>It doesn't clear the bar.</b><p>26 of 110 sign-up starts converted (24%), below the 30% kill line. Dropped as designed — next up is a single-question start instead of a full estimate.</p></div>
+<div class="bench" style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;margin-top:16px">
+<div class="col" style="display:grid;gap:10px">
+<div class="steps-tools"><button class="go small" type="button" data-steps-open>Open all</button><button class="go small" type="button" data-steps-close>Close all</button></div>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-shape-b"><span class="step-n">1</span><span class="step-t">Shape the test</span><span class="step-s">24% result, target 40%+</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-shape-b" hidden><p>Baseline 33% start verification today with generic sign-up copy. Win bar set at 40%+; kill line set at 30% (at or below baseline, the estimate isn't worth the extra page complexity).</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-inputs-b"><span class="step-n">2</span><span class="step-t">Assumptions</span><span class="step-s">3 of 3 confirmed</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-inputs-b" hidden><p>33% baseline from the last 60 days of sign-up funnel data. 110-start sample sized to detect a 7-point swing at 80% power — smaller than ideal, flagged as a risk going in.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-aud-b"><span class="step-n">3</span><span class="step-t">Audience and segments</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-aud-b" hidden><p>All sign-up starts in active markets during the test window. Read by trade category and referral source; the drop held across every segment, ruling out a one-channel explanation.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-risks-b"><span class="step-n">5</span><span class="step-t">Risks</span><span class="step-s">2 risks, 1 confirmed</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-risks-b" hidden><p><b>(Confirmed)</b> A number-heavy estimate before any trust is built could read as a sales pitch rather than a benefit — post-test interviews with 6 drop-offs supported this read.</p><p>Sample size (110) was on the small side for a 7-point minimum detectable effect; the result landed well clear of the kill line, so this didn't end up mattering.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-cost-b"><span class="step-n">6</span><span class="step-t">Cost</span><span class="step-s">$25 and 5 hours</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-cost-b" hidden><p>$25 in ad spend to refill the sample after the page change, about 5 hours to build the personalized-estimate header.</p></div></section>
+<section class="step"><h3 class="step-hd"><button class="step-h" type="button" aria-expanded="false" aria-controls="ee-qa-b"><span class="step-n">8</span><span class="step-t">Design review (QA)</span><span class="step-s">Passed: 85 of 100</span><span class="chev" aria-hidden="true"></span></button></h3><div class="step-b in" id="ee-qa-b" hidden><p class="qa-score"><b>85</b> of 100</p><p class="small muted">Full marks on the change, metric and bar. Points off for a smaller-than-ideal sample and for not pre-registering the single-question fallback before launch — added to the next idea's plan instead.</p></div></section>
+</div>
+<aside class="box sticky"><h3>Closed</h3><div class="in"><p class="small muted" style="margin:0 0 10px">Decided Nov 3, 2026</p><div class="ubar low" style="margin-bottom:12px"><i style="width:24%"></i></div><p class="small muted">26 of 110 converted (24%), below the 30% kill line. Result: doesn't clear the bar.</p><p class="small"><button class="go" type="button" data-goto="t-learnings">See the full learning →</button></p><p class="mono small muted" style="margin-top:8px">ID exp_earningsestimate_2026</p></div></aside>
+</div>
+</div>
+
+</div>
+</section>
+
+<section role="tabpanel" id="p-evidence" aria-labelledby="t-evidence" hidden>
+<div class="kpis"><div class="kpi"><span class="ktitle">Opportunities identified</span><strong>3</strong><span class="kdesc">1 awaiting review</span></div><div class="kpi"><span class="ktitle">Research findings</span><strong>7</strong><span class="kdesc">Across company, competitor and market research</span></div><div class="kpi"><span class="ktitle">Evidence-backed opportunities</span><strong>2<small class="kden"> / 3</small></strong><span class="kdesc">Supported by relevant, cited evidence</span></div><div class="kpi"><span class="ktitle">Open research gaps</span><strong>3</strong><span class="kdesc">Severity isn't tracked, so none are flagged as critical</span></div></div>
+<div class="subnav" role="tablist" aria-label="Discovery views">
+<button type="button" role="tab" id="dt-opps" aria-selected="true">Opportunities</button>
+<button type="button" role="tab" id="dt-ideas" aria-selected="false">Ideas</button>
+<button type="button" role="tab" id="dt-research" aria-selected="false">Research</button>
+</div>
+<div id="dsub-opps" class="col">
+<div class="box"><h3>Opportunities <small>2 kept, 0 dropped, 1 to review</small></h3><div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open opportunity 11"><span class="key">#11</span><div class="imain"><p class="itext">Show a personalized earnings estimate instead of generic sign-up copy</p><p class="imeta"><span class="lbl">messaging · validated</span></p></div><span class="irank">8.4</span><span class="inext ok">Kept</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Led to the <b>earnings-estimate</b> idea (C2). The estimate itself didn't clear the bar, but the underlying opportunity — making the payoff concrete, earlier — is still live; next idea in queue tries a lighter version.</p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open opportunity 14"><span class="key">#14</span><div class="imain"><p class="itext">A per-job take rate may convert better than a flat monthly fee for part-time contractors</p><p class="imeta"><span class="lbl">pricing · early</span></p></div><span class="irank">7.0</span><span class="inext ok">Kept</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Rival charges a flat monthly membership regardless of jobs completed; several review-site complaints are from low-volume contractors who feel it isn't worth it some months. Not yet scored into an idea — on the Next Best Actions list.</p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open opportunity 16"><span class="key">#16</span><div class="imain"><p class="itext">Trade-specific sign-up pages may convert better than one generic page</p><p class="imeta"><span class="lbl">acquisition · early</span></p></div><span class="irank">6.8</span><span class="inext go">To review</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Already scored as the <b>pertrade</b> idea, but it's missing the number that counts as a win before it can be locked — needs a decision on which trade category to pilot first.</p></div>
+</div></div>
+<div class="box"><h3>Strategic hypotheses <small>0</small></h3><div class="in"><p class="small muted">None noted yet.</p></div></div>
+</div>
+<div id="dsub-ideas" hidden>
+<div class="box"><h3>Ideas <small>Click an idea to open it. Its number is its priority: bigger stakes and faster answers come first.</small></h3><div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open dropoff"><span class="irank" title="Priority #1">1</span><div class="imain"><p class="itext">Where in verification (ID check → background check → insurance upload) do applicants drop off, and is it concentrated in one trade?</p><p class="imeta"><span class="key">dropoff</span><span class="lbl">Question</span><span class="lbl">C2</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext wait">Answering from the data</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>A data pull across the verification funnel, segmented by step and trade category. No experiment needed — this is diagnostic, not a hypothesis test.</p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open whyghost"><span class="irank" title="Priority #2">2</span><div class="imain"><p class="itext">Why do verified contractors who never schedule a first job go quiet — job availability, pay, or distance?</p><p class="imeta"><span class="key">whyghost</span><span class="lbl">Question</span><span class="lbl">C3</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext wait">Answering from the data</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>A short survey to the last 40 verified-but-never-scheduled contractors. Answered by survey, not a test — the answer picks which idea to design next.</p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open pertrade"><span class="irank" title="Priority #3">3</span><div class="imain"><p class="itext">We believe trade-specific sign-up pages (plumbing, electrical, HVAC shown separately instead of one generic page) will raise verification-start rate</p><p class="imeta"><span class="key">pertrade</span><span>C2</span></p></div><div class="istat"><span class="v st waiting">Needs work</span><span class="l"></span></div><span class="inext wait">In review</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Missing the bar (the number that counts as a win) and which trade to pilot first. Can't be scored against the rubric or locked until both are set.</p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open earnings-estimate"><span class="irank" title="Priority #4">4</span><div class="imain"><p class="itext">We believe showing a personalized weekly-earnings estimate at sign-up raises the share of applicants who start verification, because it makes the payoff concrete before they commit any time</p><p class="imeta"><span class="key">earnings-estimate</span><span class="st settled"><i class="dot" style="background:var(--done)"></i>Decided</span><span class="lbl">C2 · tries to fix it</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext ok">Decided</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Closed Nov 3, 2026 — doesn't clear the bar (24% vs. 40% target). <button class="go" type="button" data-open-exp="earnings-estimate">Open the full test →</button></p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open walkthrough"><span class="irank top" title="Priority #5, one of the top picks to test">5</span><div class="imain"><p class="itext">We believe a 60-second video showing a real contractor's first job raises the share of verified contractors who schedule a first job within 7 days, because it shows exactly what to expect</p><p class="imeta"><span class="key">walkthrough</span><span class="st settled"><i class="dot" style="background:var(--done)"></i>Decided</span><span class="lbl">C3 · tries to fix it</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext ok">Decided</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Closed Nov 29, 2026 — it works (61% vs. 50% target), shipped to every newly verified contractor. <button class="go" type="button" data-open-exp="walkthrough">Open the full test →</button></p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open matchquality"><span class="irank top" title="Priority #6, one of the top picks to test">6</span><div class="imain"><p class="itext">We believe contractors trust a job matched to their stated skills and radius more than one assigned by zip code alone, because a skill-matched job feels relevant instead of random</p><p class="imeta"><span class="key">matchquality</span><span class="st settled"><i class="dot" style="background:var(--done)"></i>Decided</span><span class="lbl">C1 · checks it</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext ok">Decided</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Closed Dec 24, 2026 — it works (63% vs. 55% target), matching now defaults to skill + radius. <button class="go" type="button" data-open-exp="matchquality">Open the full test →</button></p></div>
+<div class="irow" tabindex="0" data-exp-toggle aria-label="Open guarantee"><span class="irank top" title="Priority #7, running">7</span><div class="imain"><p class="itext">We believe guaranteeing a first job within 48 hours of verification raises the share of verified contractors who return for a second job within 60 days, because fast proof of easy income builds the habit before motivation fades</p><p class="imeta"><span class="key">guarantee</span><span>C4 · tries to fix it</span></p></div><div class="istat"><span class="v st ready">Ready</span><span class="l"></span></div><span class="inext go">Running</span><span class="ichev">›</span></div>
+<div class="iexp" hidden><p>Locked and running since Nov 20, 2026 — 52% of 120 counted so far. <button class="go" type="button" data-open-exp="guarantee">Open the full test →</button></p></div>
+</div></div>
+<details class="box fold"><summary><h3>How ideas score <small>A test needs 65 of 100 with no core part missing (halves are fine); 90 of 100 is the usual bar for locking</small></h3></summary><table><tr><th>Criterion</th><th class="n">Points</th><th>Full marks need</th><th>Checked by</th></tr>
+<tr><td>What changes</td><td class="n">10</td><td class="small">One specific change, stated in one sentence: I believe [change] for [who] will [move the metric, to the bar], because [the reason].</td><td class="small">Claude</td></tr>
+<tr><td>Who it's for</td><td class="n">10</td><td class="small">Who it's for and the unit (contractor, applicant, job)</td><td class="small">Claude</td></tr>
+<tr><td>Success metric</td><td class="n">10</td><td class="small">Primary metric and the exposure event that starts counting</td><td class="small">Code and Claude</td></tr>
+<tr><td>The bar</td><td class="n">10</td><td class="small">The number that counts as a win, and why that number changes the decision</td><td class="small">Code and Claude</td></tr>
+<tr><td>Decision window</td><td class="n">5</td><td class="small">How long after exposure an outcome still counts</td><td class="small">Code</td></tr>
+<tr><td>Why it works, and what you'd see</td><td class="n">15</td><td class="small">Mechanism and checkpoints along the way</td><td class="small">Code and Claude</td></tr>
+<tr><td>The kill line</td><td class="n">10</td><td class="small">The number that makes you drop it, below the bar</td><td class="small">Code and Claude</td></tr>
+<tr><td>Must not get worse</td><td class="n">5</td><td class="small">A guardrail that must not get worse, with a number</td><td class="small">Claude</td></tr>
+<tr><td>Each answer changes what you do</td><td class="n">10</td><td class="small">Each answer, including the middle zone, leads to a different next step</td><td class="small">Claude</td></tr>
+<tr><td>Tied to a condition</td><td class="n">5</td><td class="small">Tied to a condition on the initiative's list, as a check or a fix</td><td class="small">Code</td></tr>
+<tr><td>Clear answer likely</td><td class="n">10</td><td class="small">Decidable with the reachable sample and time</td><td class="small">Code</td></tr>
+</table></details>
+</div>
+<div id="dsub-research" class="col" hidden>
+<div class="three">
+<div class="box"><h3>Evidence origin</h3><div class="in"><div class="stack"><div title="direct: 4" style="width:57.14%;background:var(--g4)"></div><div title="reported: 3" style="width:42.86%;background:var(--g2)"></div><div title="indirect: 0" style="width:0%;background:var(--g1)"></div></div><div class="legend"><span><i style="background:var(--g4)"></i>Firsthand 4</span><span><i style="background:var(--g2)"></i>Reported 3</span><span><i style="background:var(--g1)"></i>Indirect 0</span></div><p class="small muted" style="margin-top:10px">Firsthand: Crewline's own page or record. Reported: a credible third party. Indirect: only hints at it.</p></div></div>
+<div class="box"><h3>Research domain</h3><div class="in"><div class="bars"><span>Competitor</span><div><div class="t" style="width:100%"></div></div><span>3</span><span>Company</span><div><div class="t" style="width:66.7%"></div></div><span>2</span><span>Market</span><div><div class="t" style="width:66.7%"></div></div><span>2</span></div></div></div>
+<div class="box"><h3>Source channel</h3><div class="in"><div class="bars"><span>Competitor</span><div><div class="t" style="width:100%"></div></div><span>3</span><span>Review</span><div><div class="t" style="width:66.7%"></div></div><span>2</span><span>Site</span><div><div class="t" style="width:33.3%"></div></div><span>1</span><span>Experiment</span><div><div class="t" style="width:33.3%"></div></div><span>1</span></div></div></div>
+</div>
+<div class="box"><h3>Research gaps <small>Open questions flagged during discovery</small></h3><div class="in">
+<p class="small">Passes verification: find evidence on "Passes verification" for Crewline (only 3 evidence items so far)</p>
+<p class="small">Completes first job: find evidence on "Completes first job" for Crewline (only 2 evidence items so far)</p>
+<p class="small">Returns for a second job within 60 days: find evidence on this step for Crewline (only 1 evidence item so far)</p>
+</div></div>
+<div class="box"><h3>All signals <small>Showing 7 of 7. 100% of quotes were checked and matched their source.</small></h3>
+<div class="scroll" style="max-height:480px;overflow-y:auto"><table class="evtable"><thead><tr><th>ID</th><th>Finding</th><th>Source</th><th>Strength</th><th>Kind</th><th>Date</th></tr></thead><tbody>
+<tr><td class="mono">E2201</td><td><p style="margin:0">Crewline matches contractors to jobs using stated trade skills and service radius, not just zip code.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">crewline.test</a></td><td class="small">Firsthand</td><td class="small">Fact</td><td class="small">2026-11-05</td></tr>
+<tr><td class="mono">E2202</td><td><p style="margin:0">Contractors said a first-job guarantee would make them much more likely to finish signing up.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">reviews.test</a></td><td class="small">Reported</td><td class="small">Voice</td><td class="small">2026-10-12</td></tr>
+<tr><td class="mono">E2203</td><td><p style="margin:0">New contractors complained the sign-up process didn't make clear how much they'd actually earn.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">forum.test</a></td><td class="small">Reported</td><td class="small">Voice</td><td class="small">2026-09-20</td></tr>
+<tr><td class="mono">E2204</td><td><p style="margin:0">Rival platforms compared side by side: Crewline is the only one without a first-job guarantee.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">g2.com</a></td><td class="small">Reported</td><td class="small">Fact</td><td class="small">–</td></tr>
+<tr><td class="mono">E2205</td><td><p style="margin:0">Rival charges contractors a flat $29/month membership fee regardless of jobs completed.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">rival.test</a></td><td class="small">Firsthand</td><td class="small">Fact</td><td class="small">2026-08-14</td></tr>
+<tr><td class="mono">E2206</td><td><p style="margin:0">Rival's onboarding video shows a contractor completing a real job end to end.</p></td><td><a class="go" href="#" target="_blank" rel="noopener noreferrer">rival.test</a></td><td class="small">Firsthand</td><td class="small">Fact</td><td class="small">2026-08-14</td></tr>
+<tr><td class="mono">E2207</td><td><p style="margin:0">We believe contractors trust a job matched to their stated skills and radius more than one assigned by zip code alone: it works</p></td><td>your test</td><td class="small">Firsthand</td><td class="small">Learning</td><td class="small">2026-12-24</td></tr>
+</tbody></table></div></div>
+</div>
+</section>
+
+<footer>Sample data. The math is real; the inputs are made up. Built by Oleena Mak — <a class="go" href="https://oleenamak.ca" target="_blank" rel="noopener noreferrer">oleenamak.ca</a> · <a class="go" href="https://www.linkedin.com/in/oleenamak/" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a class="go" href="https://x.com/ohmaak_" target="_blank" rel="noopener noreferrer">X</a></footer>
+</main>
+
+<script>
+(function(){
+function qs(s,el){return (el||document).querySelector(s)}
+function qsa(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))}
+
+var tabs = {'t-overview':'p-overview','t-bench':'p-bench','t-evidence':'p-evidence','t-learnings':'p-learnings'};
+function selectTab(tid){
+  Object.keys(tabs).forEach(function(k){
+    var btn = document.getElementById(k);
+    btn.setAttribute('aria-selected', k===tid ? 'true':'false');
+    btn.tabIndex = k===tid?0:-1;
+    document.getElementById(tabs[k]).hidden = k!==tid;
+  });
+  var label = document.getElementById(tid).childNodes[0].textContent.trim();
+  document.getElementById('ptitle').textContent = label;
+  window.scrollTo(0,0);
+}
+Object.keys(tabs).forEach(function(tid){
+  document.getElementById(tid).addEventListener('click', function(){ selectTab(tid); });
+});
+
+function openExp(key){
+  document.getElementById('x-home').hidden = true;
+  document.getElementById('bench-main').hidden = false;
+  qsa('.exp-detail').forEach(function(d){ d.hidden = (d.id !== 'exp-'+key); });
+  selectTab('t-bench');
+}
+qsa('[data-open-exp]').forEach(function(el){
+  el.addEventListener('click', function(){ openExp(el.getAttribute('data-open-exp')); });
+  el.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); } });
+});
+var back = document.getElementById('x-back');
+if(back) back.addEventListener('click', function(){
+  document.getElementById('bench-main').hidden = true;
+  document.getElementById('x-home').hidden = false;
+});
+
+qsa('[data-goto]').forEach(function(el){
+  el.addEventListener('click', function(){ selectTab(el.getAttribute('data-goto')); });
+});
+
+function setStep(h, open){
+  h.setAttribute('aria-expanded', open ? 'true':'false');
+  var b = document.getElementById(h.getAttribute('aria-controls'));
+  if(b) b.hidden = !open;
+}
+qsa('.step-h').forEach(function(h){
+  h.addEventListener('click', function(){ setStep(h, h.getAttribute('aria-expanded')!=='true'); });
+});
+qsa('[data-steps-open]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var card = b.closest('.expcard');
+    qsa('.step-h', card).forEach(function(h){ setStep(h, true); });
+  });
+});
+qsa('[data-steps-close]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var card = b.closest('.expcard');
+    qsa('.step-h', card).forEach(function(h){ setStep(h, false); });
+  });
+});
+
+var dsub = {'dt-opps':'dsub-opps','dt-ideas':'dsub-ideas','dt-research':'dsub-research'};
+Object.keys(dsub).forEach(function(tid){
+  document.getElementById(tid).addEventListener('click', function(){
+    Object.keys(dsub).forEach(function(k){
+      document.getElementById(k).setAttribute('aria-selected', k===tid?'true':'false');
+      document.getElementById(dsub[k]).hidden = k!==tid;
+    });
+  });
+});
+
+qsa('[data-exp-toggle]').forEach(function(row){
+  row.addEventListener('click', function(e){
+    if(e.target.closest('[data-open-exp]')) return;
+    var det = row.nextElementSibling;
+    if(det && det.classList.contains('iexp')) det.hidden = !det.hidden;
+  });
+  row.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); row.click(); } });
+});
+
+var tog = document.getElementById('side-tog');
+if(tog) tog.addEventListener('click', function(){
+  var side = document.getElementById('side');
+  var open = side.classList.toggle('open');
+  tog.setAttribute('aria-expanded', open?'true':'false');
+});
+})();
+</script>
+</body></html>
