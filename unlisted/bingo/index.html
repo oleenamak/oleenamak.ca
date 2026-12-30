@@ -52,6 +52,7 @@ h2{font:900 clamp(26px,3.6vw,36px)/1.05 Archivo,sans-serif;margin:0}
 .under .n,.under .d{font:500 clamp(9px,1.2vw,12px)/1.2 Archivo,sans-serif}
 .under .ft{display:flex;justify-content:space-between;align-items:end;gap:4px}
 .under .ft svg{width:clamp(26px,5.4vw,52px);height:clamp(26px,5.4vw,52px);flex:none}
+@media(max-width:560px){.under{font-size:8px;padding:4px;overflow:hidden}.under .n,.under .d{font-size:8px}.under .ft svg{display:none}}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .45s}
 .cell.done canvas{opacity:0;pointer-events:none}
 .cell.done{cursor:pointer}
@@ -129,7 +130,7 @@ button:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 <div>
 <span class="tag">2027</span>
 <h1>The year of <i>audacity.</i></h1>
-<p class="lead">Choose before certainty. Act before permission. Bet on yourself.</p>
+<p class="lead">Choose before certainty. Take the shot. Live fully wherever I am.</p>
 <p class="hand"><span>+ choosing</span><span>+ shipping</span><span>+ betting</span></p>
 </div>
 <div class="art" aria-hidden="true">
@@ -205,39 +206,39 @@ button:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 <script>
 {
 const CATS=[
-["B","Business","Business, career & ownership","work"],
-["D","Distribution","Distribution & intellectual reputation","writing"],
-["F","Freedom","Financial & geographic freedom","side-bets"],
-["A","Adventure","Physical accomplishment & adventure","training"],
-["R","Faith & people","Relationships, faith & personal life","founder"]];
+["B","Business","Business, career & independence","work"],
+["A","Adventure","Physical & adventure","training"],
+["F","Faith & people","Faith, family & community","founder"],
+["L","Lifestyle","Personal & lifestyle","writing"],
+["C","Courage","Courage & intentional living","side-bets"]];
 const G=[
-[0,"$10K from my business by March","Make my first $10K from my own business by March."],
-[0,"$100K annual revenue","Generate $100K in annual business revenue."],
-[0,"$5K monthly recurring revenue","Reach $5K in monthly recurring business revenue."],
-[0,"First hire","Hire my first employee or contractor."],
-[0,"100 paying customers","Build a product that 100 people pay for."],
-[0,"Own a revenue target","Secure a role where I own a revenue target or business outcome."],
-[1,"10K LinkedIn followers","Reach 10K followers on LinkedIn."],
-[1,"2,000 email subscribers","Build an email list of 2,000 subscribers."],
-[1,"3 podcast invites","Get invited onto three podcasts."],
-[1,"Speak at a conference","Speak at an industry conference."],
-[1,"24 original essays","Publish 24 substantive original essays."],
-[2,"TN status","Secure TN status."],
-[2,"E-2 visa","Obtain an E-2 visa."],
-[2,"Save or invest $25K","Save or invest $25K in new earnings."],
-[2,"Parents' trip abroad","Pay for an international vacation for my parents."],
-[3,"First triathlon","Complete my first triathlon."],
-[3,"Marathon or 100 km ride","Run a marathon or complete a 100 km cycling event."],
-[3,"3-day wilderness trip","Complete a three-day wilderness expedition."],
-[3,"3 new countries","Visit three new countries."],
-[3,"Surf, sail or scuba","Learn to surf, sail or scuba dive."],
-[4,"Whole Bible by June","Read the entire Bible by June."],
-[4,"40 books","Read 40 books across business, economics, philosophy, theology and fiction."],
-[4,"Host 12 dinners","Host 12 dinners throughout the year."],
-[4,"Week away with friends","Take a week-long trip with close friends."],
-[4,"Spiritual retreat","Go on a multi-day spiritual retreat."]
+[0,"$100K revenue, $10K by Q1","Generate $100K in business revenue, with the first $10K by March 31 (Q1)."],
+[0,"Full-time role I want","Secure a full-time role aligned with my career goals."],
+[0,"Accelerator or residency","Get accepted into a founder accelerator or residency."],
+[0,"10K audience","Grow my combined brand audience to 10K followers/subscribers across platforms."],
+[0,"24 original essays","Publish 24 original essays (two per month)."],
+[0,"Renew TN status","Renew TN status."],
+[0,"E-2 visa","Obtain an E-2 visa."],
+[0,"Financial milestone","Achieve a meaningful financial milestone."],
+[1,"Learn to swim","Learn to swim."],
+[1,"First triathlon","Complete my first triathlon (distance flexible)."],
+[1,"Destination ultra","Complete a destination ultramarathon."],
+[1,"Birthday somewhere new","Celebrate my birthday somewhere new."],
+[1,"Poker at a live table","Learn poker and play at a live table."],
+[2,"Read the whole Bible","Read the entire Bible, end to end."],
+[2,"Bible study for builders","Start a Bible study for Christian entrepreneurs and builders."],
+[2,"Volunteer consistently","Volunteer consistently."],
+[2,"Monthly peer gatherings","Build a community of intellectual peers and host monthly gatherings."],
+[2,"Friends in NYC","Visit my friends in NYC."],
+[2,"Weekend with Mom","Take Mom on a mother-daughter weekend."],
+[2,"A romantic date","Go on a genuinely romantic date."],
+[3,"24 books","Read 24 books."],
+[3,"Wardrobe refresh","Refresh my wardrobe."],
+[3,"Portrait photoshoot","Get a professional portrait photoshoot."],
+[4,"Quarterly novelty","Manufacture novelty once per quarter. Deliberately create an experience outside my usual routine."],
+[4,"Quarterly audacious bet","Make an audacious bet once per quarter. Pursue something I genuinely want that I would ordinarily hesitate to ask for or attempt. Taking the shot counts, regardless of outcome."]
 ];
-const KEY="bingo2027";
+const KEY="bingo2027v2";
 let done={};
 try{done=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
 let db=null;
@@ -271,11 +272,16 @@ function paint(cell){
   x.fillStyle=getComputedStyle(cell).backgroundColor;x.fillRect(pad,pad,tw,fs*1.3);
   x.strokeStyle="#151515";x.lineWidth=1.2;x.strokeRect(pad,pad,tw,fs*1.3);
   x.fillStyle="#151515";x.textBaseline="middle";x.fillText(tag,pad+fs*.3,pad+fs*.67);
-  x.textBaseline="top";x.font=`800 ${fs}px Archivo, sans-serif`;
-  const words=G[i][1].split(" "),lines=[];let ln="";
-  for(const wd of words){const t=ln?ln+" "+wd:wd;if(x.measureText(t).width>w-pad*2&&ln){lines.push(ln);ln=wd}else ln=t}
-  lines.push(ln);
-  const lh=fs*1.15;let y=h-pad-lines.length*lh;
+  x.textBaseline="top";
+  const words=G[i][1].split(" "),room=h-pad*2-fs*1.3-4;let lf=fs,lines,lh;
+  for(;;){
+    x.font=`800 ${lf}px Archivo, sans-serif`;lines=[];let ln="";
+    for(const wd of words){const t=ln?ln+" "+wd:wd;if(x.measureText(t).width>w-pad*2&&ln){lines.push(ln);ln=wd}else ln=t}
+    lines.push(ln);lh=lf*1.15;
+    if(lf<=7||(lines.length*lh<=room&&lines.every(l=>x.measureText(l).width<=w-pad*2)))break;
+    lf-=.5;
+  }
+  let y=h-pad-lines.length*lh;
   for(const l of lines){x.fillText(l,pad,y);y+=lh}
 }
 
@@ -304,7 +310,7 @@ async function save(i){
   try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}
   if(!db)return;
   try{
-    const ref=db.doc("goals/g"+i);
+    const ref=db.doc("bets/g"+i);
     if(done[i])await ref.set({date:done[i]});else await ref.delete();
     setStatus("Saved to your card");
   }catch(e){setStatus("Couldn't save online, kept on this device")}
@@ -358,7 +364,7 @@ document.fonts.load("800 16px Archivo").finally(()=>{cells.forEach(paint);ro.obs
   db=await window.claude.use("db");
   if(!db)return;
   const t=setTimeout(()=>setStatus("Saved on this device"),10000);
-  db.collection("goals").onSnapshot(s=>{
+  db.collection("bets").onSnapshot(s=>{
     clearTimeout(t);
     if(s.metadata?.fromCache&&!s.docs.length)return;
     const next={};
